@@ -209,7 +209,7 @@ if(t.closest('.or-p')){if(ORQ<orMax())orSet(ORQ+1);return}
 const g=t.closest('#ordgo');if(!g||g.dataset.v||g.disabled)return;if(!USER){show('order',ORP&&ORP[0]);return}
 g.disabled=true;g.textContent='กำลังสั่งซื้อ...';tr(g);
 (async()=>{try{if(!sb)throw 0;const r=await sb.rpc('purchase_product',{p_product_id:ORP[0],p_option:ORP[7].length?ORO:null,p_qty:ORQ});if(r.error)throw r.error;const d=r.data;BAL=Number(d.balance);anav();DLV[d.order_id]=d;loadProds();lgChime();show('deliver',d.order_id)}
-catch(x){const m=(x&&x.message)||'';g.disabled=false;g.textContent='ยืนยันสั่งซื้อ';tr(g);if(m.includes('insufficient'))lgErr();tpToast(m.includes('insufficient')?'ยอดเงินไม่พอ':m.includes('product_updating')?'สินค้านี้กำลังอัปเดต':m.includes('product_closed')?'สินค้านี้ปิดขายแล้ว':m.includes('out_of_stock')?'สินค้าหมด':'สั่งซื้อไม่สำเร็จ ลองใหม่อีกครั้ง');if(m.includes('out_of_stock')||/product_(closed|updating)/.test(m))loadProds().then(()=>{if(CUR==='order'&&ORP)show('order',ORP[0])})}})()});
+catch(x){const m=(x&&x.message)||'';g.disabled=false;g.textContent='ยืนยันสั่งซื้อ';tr(g);if(m.includes('insufficient'))lgErr();tpToast(m.includes('rent_expired')?'ຮ້ານປິດການຂາຍຊົ່ວຄາວ ກະລຸນາຕິດຕໍ່ແອດມິນ':m.includes('insufficient')?'ยอดเงินไม่พอ':m.includes('product_updating')?'สินค้านี้กำลังอัปเดต':m.includes('product_closed')?'สินค้านี้ปิดขายแล้ว':m.includes('out_of_stock')?'สินค้าหมด':'สั่งซื้อไม่สำเร็จ ลองใหม่อีกครั้ง');if(m.includes('out_of_stock')||/product_(closed|updating)/.test(m))loadProds().then(()=>{if(CUR==='order'&&ORP)show('order',ORP[0])})}})()});
 // ===== หน้าเติมเงิน =====
 const TPV=[10000,20000,50000,100000,200000,500000];let TPQR="",TPMIN=10000,TPMAX=5000000,PQL=[],PQI=0;
 const tpf=n=>n.toLocaleString('en-US');
@@ -248,7 +248,7 @@ if(t.closest('#tpgo')){if(!USER){show('topup');return}tpOpen();return}
 if(t.closest('.tp-ov')||t.closest('.tp-cl')){tpClose();return}
 if(t.closest('.tp-rm')){e.preventDefault();e.stopPropagation();tpClr();return}
 const cf=t.closest('.tp-cf');if(cf){cf.disabled=true;cf.textContent='กำลังส่ง...';tr(cf);
-tpSend().then(r=>{tpA=0;show('topup-wait',r.id)}).catch(x=>{const m=(x&&x.message)||'';cf.disabled=false;cf.textContent='ยืนยันการเติมเงิน';tr(cf);tpToast(m.includes('too_many_pending')?'ມີຄຳຂໍທີ່ກຳລັງລໍຖ້າຢູ່ 3 ລາຍການແລ້ວ ກະລຸນາລໍຖ້າກ່ອນ':m.includes('banned')?'ບັນຊີນີ້ຖືກລະງັບ':m.includes('maintenance')?'ຮ້ານປິດປັບປຸງຢູ່':m.includes('bad_amount')?'ຍອດເງິນບໍ່ຖືກຕ້ອງ':'ສົ່ງບໍ່ສຳເລັດ ລອງໃໝ່ອີກຄັ້ງ')})}});
+tpSend().then(r=>{tpA=0;show('topup-wait',r.id)}).catch(x=>{const m=(x&&x.message)||'';cf.disabled=false;cf.textContent='ยืนยันการเติมเงิน';tr(cf);tpToast(m.includes('rent_expired')?'ຮ້ານປິດການເຕີມເງິນຊົ່ວຄາວ ກະລຸນາຕິດຕໍ່ແອດມິນ':m.includes('too_many_pending')?'ມີຄຳຂໍທີ່ກຳລັງລໍຖ້າຢູ່ 3 ລາຍການແລ້ວ ກະລຸນາລໍຖ້າກ່ອນ':m.includes('banned')?'ບັນຊີນີ້ຖືກລະງັບ':m.includes('maintenance')?'ຮ້ານປິດປັບປຸງຢູ່':m.includes('bad_amount')?'ຍອດເງິນບໍ່ຖືກຕ້ອງ':'ສົ່ງບໍ່ສຳເລັດ ລອງໃໝ່ອີກຄັ້ງ')})}});
 document.addEventListener('input',e=>{if(e.target.classList.contains('tp-amt')){clearTimeout(tpT);tpA=parseInt(e.target.value.replace(/\D/g,'').slice(0,7))||0;e.target.value=tpA?tpf(tpA):'';tpUpd()}});
 document.addEventListener('change',e=>{if(!e.target.classList.contains('tp-fi'))return;const f=e.target.files[0];if(!f)return;if(f.size>8e6){tpToast('ไฟล์ใหญ่เกิน 8MB');tpClr();return}
 const r=new FileReader();r.onload=()=>{$('.tp-pv').src=r.result;$('.tp-up').classList.add('has');$('.tp-cf').disabled=false};r.readAsDataURL(f)});
@@ -593,7 +593,19 @@ function brand(r){const n=SET.shop_name||'PXPSHOP';document.title=n;document.que
 if(SET.logo_url){document.querySelectorAll('.dh .ph,.alg,.hd .hl').forEach(e=>{if(!e.querySelector('img'))e.innerHTML='<img alt="" src="'+esc(SET.logo_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">'});let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=SET.logo_url}
 let a=$('#ann');if(!a){a=document.createElement('div');a.id='ann';a.className='ann';app.parentNode.insertBefore(a,app)}a.textContent=SET.announce_text||'';a.hidden=!(SET.announce_on&&SET.announce_text&&!maint());if(SET.logo_size)document.documentElement.style.setProperty('--lgs',SET.logo_size+'px');if(SET.site_desc){let m=document.querySelector('meta[name=description]');if(!m){m=document.createElement('meta');m.name='description';document.head.appendChild(m)}m.content=SET.site_desc};window.applySiteFont&&window.applySiteFont();window.sxTop&&window.sxTop();window.sxTheme&&window.sxTheme()}
 views.maint=()=>`<div class="mt"><div class="mt-ic">${SET.logo_url?`<img alt="" src="${esc(SET.logo_url)}">`:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>'}</div><h1>${esc(SET.maint_title||'ປິດປັບປຸງຊົ່ວຄາວ')}</h1><p>${esc(SET.maint_msg||'').replace(/\n/g,'<br>')}</p><a href="#" class="mt-ad" data-v="auth" data-m="login">ແອດມິນເຂົ້າສູ່ລະບົບ</a></div>`;
-async function tpSend(){if(!sb)throw 0;const f=$('.tp-fi').files[0];let su=null;if(f){const pth=USER.id+'/'+Date.now()+'.jpg',u=await sb.storage.from('slips').upload(pth,f,{contentType:f.type||'image/jpeg'});if(u.error)throw u.error;su=sb.storage.from('slips').getPublicUrl(pth).data.publicUrl}
+// ===== ประหยัดโควตา Supabase: ย่อรูปสลิปก่อนอัปโหลด + ลบสลิปอัตโนมัติหลังแอดมินยืนยัน/ปฏิเสธ =====
+// ย่อด้านยาวสุดเหลือ 1280px, JPEG 0.65 (~80-200KB แทน ~1MB) — ถ้าย่อไม่ได้จะใช้ไฟล์เดิม
+async function slipShrink(f){try{if(!f||!/^image\//.test(f.type)||f.size<150*1024)return f;const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.65));return b&&b.size<f.size?b:f}catch(_){return f}}
+// ดึง path ในบัคเก็ต slips จากลิงก์สาธารณะ
+const slipPath=u=>{const m=String(u||'').match(/\/slips\/([^?#]+)/);return m?decodeURIComponent(m[1]):null};
+// ลบไฟล์สลิปของรายการที่ตรวจเสร็จแล้ว (ลบไฟล์จริงก่อน แล้วค่อยเคลียร์ลิงก์ใน DB; ถ้าลบไม่สำเร็จจะลองใหม่รอบหน้า)
+let SLP_BUSY=false;
+async function slipPurge(rows){if(!sb||!rows||!rows.length)return 0;const m=rows.map(r=>({id:r.id,p:slipPath(r.slip_url)})),ps=m.map(x=>x.p).filter(Boolean);
+if(ps.length){const d=await sb.storage.from('slips').remove(ps);if(d.error)throw d.error}
+const c=await sb.rpc('admin_clear_slips',{p_ids:m.map(x=>x.id)});if(c.error)throw c.error;return m.length}
+// กวาดสลิปค้างทั้งหมด (รวมของเก่าที่ยกเลิก/ตรวจแล้ว) — ทำเองเงียบๆ ทุกครั้งที่แอดมินเปิดหน้าจัดการเติมเงิน
+async function slipSweep(){if(SLP_BUSY||!sb||!isAdm())return;SLP_BUSY=true;try{for(let i=0;i<10;i++){const r=await sb.rpc('admin_slips_to_purge',{p_limit:100});if(r.error||!r.data||!r.data.length)break;await slipPurge(r.data)}}catch(_){}SLP_BUSY=false}
+async function tpSend(){if(!sb)throw 0;const f=$('.tp-fi').files[0];let su=null;if(f){const cf=await slipShrink(f),pth=USER.id+'/'+Date.now()+'.jpg',u=await sb.storage.from('slips').upload(pth,cf,{contentType:cf.type||'image/jpeg'});if(u.error)throw u.error;su=sb.storage.from('slips').getPublicUrl(pth).data.publicUrl}
 let h=null;try{if(f&&window.crypto&&crypto.subtle){const bf=await f.arrayBuffer();h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bf))].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(_){}
 const r=await sb.rpc('submit_topup',{p_amount:tpA,p_slip:su,p_hash:h});if(r.error)throw r.error;return{...(r.data||{}),amount:tpA}}
 // --- หน้าแอดมิน: ตั้งค่าร้าน (ข้อความหน้านี้เป็นภาษาไทย ไม่แปลเป็นลาว: ใช้ data-nt)
@@ -942,11 +954,11 @@ let TT={st:'pending',q:'',list:[],cnt:{},ch:null,iv:null,prevP:null,cur:null,act
 function adStop(){if(TT.ch){try{sb.removeChannel(TT.ch)}catch(_){}TT.ch=null}clearInterval(TT.iv);TT.iv=null;TT.prevP=null;document.title=SET.shop_name||'PXPSHOP'}
 const ttBc=t=>`<div class="bc"><a href="#" data-v="home">หน้าหลัก</a> &nbsp;/&nbsp; <a href="#" data-v="admin">ห้องแอดมิน</a> &nbsp;/&nbsp; ${t}</div>`;
 views['admin-topup']=()=>`<div data-nt>${ttBc('ຈັດການເຕີມເງິນ')}<div class="tt-hd"><h1 class="tp-h">ຈັດການເຕີມເງິນ</h1><button class="tt-rf" id="ttrf" aria-label="ຣີເຟຣດ"><svg viewBox="0 0 24 24">${ICO.rf}</svg></button></div><div class="tt-live"><i></i><span>ຮັບຄຳຂໍແບບເຣຍລໄທມ໌ · ມີສຽງແຈ້ງເຕືອນເມື່ອມີຄຳຂໍໃໝ່</span></div><div class="tt-st" id="ttst"></div><div class="tt-tabs" id="tttabs"></div><label class="tt-sr"><input id="ttq" type="search" autocomplete="off"></label><div id="ttl"><div class="hs-em">ກຳລັງໂຫຼດ...</div></div></div>${(setTimeout(ttInit),'')}`; // ADMIN
-function ttInit(){if(!sb||!isAdm())return;adStop();TT.st='pending';TT.q='';ttLoad();TT.ch=sb.channel('ttl').on('postgres_changes',{event:'*',schema:'public',table:'topup_requests'},()=>ttLoad(true)).subscribe();TT.iv=setInterval(()=>{if(CUR!=='admin-topup'){adStop();return}ttLoad(true)},15000);const q=$('#ttq');if(q)q.placeholder='ຄົ້ນຫາຊື່ຜູ້ໃຊ້ / ເລກຄຳຂໍ'}
+function ttInit(){if(!sb||!isAdm())return;adStop();slipSweep();TT.st='pending';TT.q='';ttLoad();TT.ch=sb.channel('ttl').on('postgres_changes',{event:'*',schema:'public',table:'topup_requests'},()=>ttLoad(true)).subscribe();TT.iv=setInterval(()=>{if(CUR!=='admin-topup'){adStop();return}ttLoad(true)},15000);const q=$('#ttq');if(q)q.placeholder='ຄົ້ນຫາຊື່ຜູ້ໃຊ້ / ເລກຄຳຂໍ'}
 async function ttLoad(silent){const l=$('#ttl');if(!l||!sb||!isAdm())return;const rf=$('#ttrf');if(rf&&!silent){rf.classList.add('sp');setTimeout(()=>rf.classList.remove('sp'),800)}
 try{const[a,c]=await Promise.all([sb.rpc('admin_topup_list',{p_status:TT.st,p_limit:100}),sb.rpc('admin_topup_counts')]);if(a.error)throw a.error;TT.list=a.data||[];TT.cnt=c.data||{};const p=+TT.cnt.pending||0;if(TT.prevP!=null&&p>TT.prevP){ttBeep();ttToast('💰 ມີຄຳຂໍເຕີມເງິນໃໝ່ '+(p-TT.prevP)+' ລາຍການ')}TT.prevP=p;document.title=(p?'('+p+') ':'')+(SET.shop_name||'PXPSHOP');ttDraw()}catch(x){l.innerHTML='<div class="hs-em">ໂຫຼດບໍ່ສຳເລັດ'+(x&&x.message?' ['+esc(x.message)+']':'')+'</div>'}}
 const ttBadge=s=>`<span class="tt-bd ${s}">${ttSt[s]||s}</span>`;
-const ttCard=r=>`<div class="tp-card tt-c ${r.status}"><div class="tt-top"><button class="tt-th" data-ttz="${esc(r.slip_url||'')}" aria-label="ເບິ່ງສະລິບ">${r.slip_url?`<img src="${esc(r.slip_url)}" alt="" loading="lazy">`:'ບໍ່ມີສະລິບ'}</button><a href="#" class="tt-m" data-v="admin-review" data-m="${r.id}"><b>${esc(r.username)}</b><strong>+${tpf(Number(r.amount))} ກີບ</strong><small>${ttNo(r.id)} · ${ttAgo(r.created_at)}</small>${ttBadge(r.status)}</a></div>${r.dup>0?`<div class="tt-wn">⚠️ ສະລິບຊ້ຳກັບອີກ ${r.dup} ຄຳຂໍ</div>`:''}${r.status==='pending'?`<div class="tt-ac"><button class="tt-no" data-ttr="${r.id}">❌ ປະຕິເສດ</button><button class="tt-ok" data-tta="${r.id}">✅ ຢືນຢັນ</button></div>`:`<div class="tt-rs">${r.reviewer?'ໂດຍ '+esc(r.reviewer)+' · ':''}${r.reviewed_at?ttDate(r.reviewed_at):''}${r.reject_reason?'<br>ເຫດຜົນ: '+esc(r.reject_reason):''}</div>`}</div>`;
+const ttCard=r=>`<div class="tp-card tt-c ${r.status}"><div class="tt-top"><button class="tt-th" data-ttz="${esc(r.slip_url||'')}" aria-label="ເບິ່ງສະລິບ">${r.slip_url?`<img src="${esc(r.slip_url)}" alt="" loading="lazy">`:(r.status==='pending'?'ບໍ່ມີສະລິບ':'ລຶບສະລິບແລ້ວ')}</button><a href="#" class="tt-m" data-v="admin-review" data-m="${r.id}"><b>${esc(r.username)}</b><strong>+${tpf(Number(r.amount))} ກີບ</strong><small>${ttNo(r.id)} · ${ttAgo(r.created_at)}</small>${ttBadge(r.status)}</a></div>${r.dup>0?`<div class="tt-wn">⚠️ ສະລິບຊ້ຳກັບອີກ ${r.dup} ຄຳຂໍ</div>`:''}${r.status==='pending'?`<div class="tt-ac"><button class="tt-no" data-ttr="${r.id}">❌ ປະຕິເສດ</button><button class="tt-ok" data-tta="${r.id}">✅ ຢືນຢັນ</button></div>`:`<div class="tt-rs">${r.reviewer?'ໂດຍ '+esc(r.reviewer)+' · ':''}${r.reviewed_at?ttDate(r.reviewed_at):''}${r.reject_reason?'<br>ເຫດຜົນ: '+esc(r.reject_reason):''}</div>`}</div>`;
 function ttDraw(){const c=TT.cnt,s=$('#ttst'),t=$('#tttabs'),l=$('#ttl');if(!l)return;
 s.innerHTML=`<div class="tt-sc p"><small>ລໍກວດສອບ</small><b>${c.pending||0}</b></div><div class="tt-sc a"><small>ອະນຸມັດແລ້ວ</small><b>${c.approved||0}</b></div><div class="tt-sc r"><small>ປະຕິເສດແລ້ວ</small><b>${c.rejected||0}</b></div><div class="tt-sc"><small>ຍອດອະນຸມັດມື້ນີ້</small><b>${tpf(+c.today_sum||0)}</b></div>`;
 t.innerHTML=[['pending','ລໍກວດສອບ'],['approved','ອະນຸມັດ'],['rejected','ປະຕິເສດ'],['all','ທັງໝົດ']].map(x=>`<button class="tt-tab${TT.st===x[0]?' on':''}" data-tt="${x[0]}">${x[1]}${x[0]==='pending'&&c.pending>0?`<em>${c.pending}</em>`:''}</button>`).join('');
@@ -959,14 +971,14 @@ ttSheet(ap?`<div class="tt-shh"><h3>✅ ຢືນຢັນການເຕີມ�
 :`<div class="tt-shh"><h3>❌ ປະຕິເສດຄຳຂໍ</h3><p class="tp-sub">ເລືອກເຫດຜົນ ລູກຄ້າຈະເຫັນຂໍ້ຄວາມນີ້</p></div>${sum}<div class="tt-chips">${['ຍອດເງິນບໍ່ກົງ','ສະລິບບໍ່ຖືກຕ້ອງ','ສະລິບຊ້ຳ','ບໍ່ພົບລາຍການໂອນ','ຮູບບໍ່ຊັດເຈນ'].map(x=>`<button data-rs="${x}">${x}</button>`).join('')}</div><textarea class="tt-ta" maxlength="200"></textarea><button class="tp-cta tt-dn tt-go" style="margin-top:12px">ປະຕິເສດຄຳຂໍ</button><button class="tw-gh tt-cx" style="width:100%;margin-top:10px">ຍົກເລີກ</button>`);
 const ta=$('.tt-ta');if(ta)ta.placeholder='ເຫດຜົນເພີ່ມເຕີມ (ບໍ່ບັງຄັບ)'}
 async function ttGo(){const a=TT.act;if(!a)return;const b=$('.tt-go');b.disabled=true;const t0=b.textContent;b.textContent='ກຳລັງດຳເນີນການ...';const ta=$('.tt-ta'),why=a.ap?null:(ta&&ta.value.trim())||null;
-try{const r=await sb.rpc('admin_review_topup',{p_id:a.id,p_approve:a.ap,p_reason:why});if(r.error)throw r.error;const q=ttFind(a.id)||{};
+try{const r=await sb.rpc('admin_review_topup',{p_id:a.id,p_approve:a.ap,p_reason:why});if(r.error)throw r.error;slipPurge([{id:a.id,slip_url:(ttFind(a.id)||TT.cur||{}).slip_url}]).catch(()=>slipSweep());const q=ttFind(a.id)||{};
 ttSheet(`<div class="tt-rsl"><div class="tw-big ${a.ap?'ok':'no'}" style="width:92px;height:92px"><svg viewBox="0 0 24 24">${a.ap?ICO.ok:ICO.no}</svg></div><h3>${a.ap?'ເຕີມເງິນສຳເລັດ':'ປະຕິເສດຄຳຂໍແລ້ວ'}</h3><p class="tp-sub">${a.ap?'ເພີ່ມ '+tpf(Number(q.amount||0))+' ກີບ ໃຫ້ '+esc(q.username||'')+' ແລ້ວ':'ແຈ້ງລູກຄ້າຮຽບຮ້ອຍ'}</p></div>`);
 try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}TT.act=null;setTimeout(()=>{tpClose();if(CUR==='admin-topup')ttLoad(true);else if(CUR==='admin-review')trvLoad()},1500)}
 catch(x){const m=(x&&x.message)||'';b.disabled=false;b.textContent=t0;if(m.includes('already_reviewed')){ttToast('ຄຳຂໍນີ້ຖືກດຳເນີນການໄປແລ້ວ');tpClose();if(CUR==='admin-topup')ttLoad(true);else trvLoad()}else ttToast('ບໍ່ສຳເລັດ'+(m?' ['+m+']':''))}}
 // หน้ารายละเอียด / ตรวจสลิป (เปิดจากการ์ด หรือจากลิงก์ใน Discord)
 views['admin-review']=m=>{const[id,act]=String(m||'').split('/');return `<div data-nt>${ttBc('<a href="#" data-v="admin-topup">ຈັດການເຕີມເງິນ</a> &nbsp;/&nbsp; ກວດສະລິບ')}<h1 class="tp-h">ກວດສະລິບ</h1><div id="trv" data-id="${esc(id)}" data-act="${esc(act||'')}"><div class="hs-em">ກຳລັງໂຫຼດ...</div></div></div>${(setTimeout(trvLoad),'')}`}; // ADMIN
 async function trvLoad(){const w=$('#trv');if(!w||!sb||!isAdm())return;try{const r=await sb.rpc('admin_topup_get',{p_id:w.dataset.id});if(r.error)throw r.error;const d=r.data;TT.cur=d;const p=d.status==='pending',bal=Number(d.balance||0),amt=Number(d.amount);
-w.innerHTML=`${d.slip_url?`<img class="tt-slip" src="${esc(d.slip_url)}" alt="" data-ttz="${esc(d.slip_url)}"><p class="tw-nt">ແຕະຮູບເພື່ອຂະຫຍາຍ</p>`:'<div class="hs-em">ລູກຄ້າບໍ່ໄດ້ແນບສະລິບ</div>'}${d.dup>0?`<div class="tt-wn" style="margin-bottom:12px">⚠️ ສະລິບນີ້ຊ້ຳກັບອີກ ${d.dup} ຄຳຂໍ ກວດສອບໃຫ້ດີກ່ອນອະນຸມັດ</div>`:''}<div class="tp-card"><div class="tw-r"><span>ຜູ້ໃຊ້</span><b data-u></b></div><div class="tw-r"><span>ຍອດທີ່ແຈ້ງ</span><b style="color:var(--ok)">+${tpf(amt)} ກີບ</b></div><div class="tw-r"><span>ຍອດເງິນປັດຈຸບັນ</span><b>${tpf(bal)} ກີບ</b></div>${p?`<div class="tw-r"><span>ຍອດຫຼັງເຕີມ</span><b>${tpf(bal+amt)} ກີບ</b></div>`:''}<div class="tw-r"><span>ເລກຄຳຂໍ</span><b>${ttNo(d.id)}</b></div><div class="tw-r"><span>ເວລາສົ່ງ</span><b>${ttDate(d.created_at)}</b></div><div class="tw-r"><span>ສະຖານະ</span>${ttBadge(d.status)}</div>${d.reviewed_at?`<div class="tw-r"><span>ກວດໂດຍ</span><b>${esc(d.reviewer||'-')} · ${ttDate(d.reviewed_at)}</b></div>`:''}${d.reject_reason?`<div class="tw-r"><span>ເຫດຜົນ</span><b>${esc(d.reject_reason)}</b></div>`:''}</div>${p?`<div class="tt-ac" style="margin-top:14px"><button class="tt-no" data-ttr="${d.id}">❌ ປະຕິເສດ</button><button class="tt-ok" data-tta="${d.id}">✅ ຢືນຢັນ</button></div>`:''}`;
+w.innerHTML=`${d.slip_url?`<img class="tt-slip" src="${esc(d.slip_url)}" alt="" data-ttz="${esc(d.slip_url)}"><p class="tw-nt">ແຕະຮູບເພື່ອຂະຫຍາຍ</p>`:`<div class="hs-em">${d.status==='pending'?'ລູກຄ້າບໍ່ໄດ້ແນບສະລິບ':'ສະລິບຖືກລຶບອັດຕະໂນມັດແລ້ວ (ປະຢັດພື້ນທີ່)'}</div>`}${d.dup>0?`<div class="tt-wn" style="margin-bottom:12px">⚠️ ສະລິບນີ້ຊ້ຳກັບອີກ ${d.dup} ຄຳຂໍ ກວດສອບໃຫ້ດີກ່ອນອະນຸມັດ</div>`:''}<div class="tp-card"><div class="tw-r"><span>ຜູ້ໃຊ້</span><b data-u></b></div><div class="tw-r"><span>ຍອດທີ່ແຈ້ງ</span><b style="color:var(--ok)">+${tpf(amt)} ກີບ</b></div><div class="tw-r"><span>ຍອດເງິນປັດຈຸບັນ</span><b>${tpf(bal)} ກີບ</b></div>${p?`<div class="tw-r"><span>ຍອດຫຼັງເຕີມ</span><b>${tpf(bal+amt)} ກີບ</b></div>`:''}<div class="tw-r"><span>ເລກຄຳຂໍ</span><b>${ttNo(d.id)}</b></div><div class="tw-r"><span>ເວລາສົ່ງ</span><b>${ttDate(d.created_at)}</b></div><div class="tw-r"><span>ສະຖານະ</span>${ttBadge(d.status)}</div>${d.reviewed_at?`<div class="tw-r"><span>ກວດໂດຍ</span><b>${esc(d.reviewer||'-')} · ${ttDate(d.reviewed_at)}</b></div>`:''}${d.reject_reason?`<div class="tw-r"><span>ເຫດຜົນ</span><b>${esc(d.reject_reason)}</b></div>`:''}</div>${p?`<div class="tt-ac" style="margin-top:14px"><button class="tt-no" data-ttr="${d.id}">❌ ປະຕິເສດ</button><button class="tt-ok" data-tta="${d.id}">✅ ຢືນຢັນ</button></div>`:''}`;
 w.querySelector('[data-u]').textContent=d.username;
 if(w.dataset.act&&p){const a=w.dataset.act;w.dataset.act='';ttOpen(d.id,a==='approve')}}catch(x){w.innerHTML='<div class="hs-em">ບໍ່ພົບຄຳຂໍ ຫຼື ບໍ່ມີສິດ</div>'}}
 document.addEventListener('click',e=>{const t=e.target;let b;
@@ -1052,7 +1064,7 @@ views.admin=()=>`<div class="adx" data-nt>
 <span class="adx-pl"><i></i><em data-k="wst">WEBSITE STATUS: ACTIVE</em></span>
 <h2 class="adx-sh">ຍັງບໍ່ທັນນັບ</h2>
 <p class="adx-sd" data-k="pkg">ແພັກເກດຮ້ານຍັງບໍ່ເລີ່ມນັບເວລາ · ເມື່ອກຳນົດວັນເຊົ່າແລ້ວລະບົບຈະສະແດງເວລາຄົງເຫຼືອທີ່ນີ້</p></div></div>
-<button type="button" class="adx-rn" id="adxrn">${IC.rfw}<span>ຕໍ່ອາຍຸເວັບໄຊ</span></button></section>
+${globalThis.isExs&&isExs()?`<button type="button" class="adx-rn" id="adxrn">${IC.rfw}<span>ຕໍ່ອາຍຸເວັບໄຊ</span></button>`:''}</section>
 <nav class="adx-bc" aria-label="breadcrumb">ແຜງຄວບຄຸມລະບົບ / ພາບລວມລະບົບ / ລາຍໄດ້ສະສົມ</nav>
 <section class="adx-ov2"><div class="adx-or"><span class="adx-ti3">${IC.pie}</span><div class="adx-ox"><div class="adx-lb"><i></i>ADMIN DASHBOARD</div><h2>ພາບລວມສະຖິຕິລາຍໄດ້</h2></div></div>
 <button type="button" class="adx-rf" id="adxrf">${IC.rf}<span>ຍອດມື້ນີ້: <b data-k="today">—</b></span></button></section>
@@ -1181,7 +1193,7 @@ document.addEventListener('click',e=>{
  if(gh){const w=gh.parentNode,o=!w.classList.contains('open');w.parentNode.querySelectorAll('.adx-gw.open').forEach(x=>{x.classList.remove('open');x.querySelector('.adx-gh').setAttribute('aria-expanded','false')});if(o){w.classList.add('open');gh.setAttribute('aria-expanded','true')}return}
  if(e.target.closest('.adx-soon')){tpToast('ຍັງບໍ່ເປີດໃຊ້ງານ');return}
  if(e.target.closest('.adx-dr [data-v]'))setOpen(false);
- if(e.target.closest('#adxrn')){tpToast('ยังไม่เปิดใช้งาน');return}
+ if(e.target.closest('#adxrn')){if(globalThis.exsRent)globalThis.exsRent();return}
  if(e.target.closest('#adxrf'))load();
 });
 show=(o=>function(v,m){const r=o(v,m);const on=/^admin/.test(CUR);mode(on);bd.classList.remove('adx-open');if(on){head();if(CUR==='admin')load()}return r})(show);
@@ -1246,7 +1258,7 @@ function stCard(){
   if(ms<=0){h='แพ็กเกจหมดอายุแล้ว';d=`แพ็กเกจร้าน ${SET.shop_name||'PXPSHOP'} หมดอายุเมื่อ ${dt}`}
   else{const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),t=`${dd} วัน ${hh} ชั่วโมง`;h='เหลือเวลาอีก '+t;d=`แพ็กเกจร้าน ${SET.shop_name||'PXPSHOP'} หมดอายุ ${dt} · คงเหลือ ${t}`}
  }
- return `<section class="adx-st"><div class="adx-sr"><div class="adx-ti">${IC.clock}</div><div class="adx-sx"><span class="adx-pl"><i></i><em>WEBSITE STATUS: ${SET.maintenance?'MAINTENANCE':'ACTIVE'}</em></span><h2 class="adx-sh">${esc(h)}</h2><p class="adx-sd">${esc(d)}</p></div></div><button type="button" class="adx-rn" id="adxrn">${IC.rf}<span>ต่ออายุเว็บไซต์</span></button></section>`;
+ return `<section class="adx-st"><div class="adx-sr"><div class="adx-ti">${IC.clock}</div><div class="adx-sx"><span class="adx-pl"><i></i><em>WEBSITE STATUS: ${(RENT&&new Date(RENT)<=Date.now())?'EXPIRED':SET.maintenance?'MAINTENANCE':'ACTIVE'}</em></span><h2 class="adx-sh">${esc(h)}</h2><p class="adx-sd">${esc(d)}</p></div></div>${globalThis.isExs&&isExs()?`<button type="button" class="adx-rn" id="adxrn">${IC.rf}<span>ต่ออายุเว็บไซต์</span></button>`:''}</section>`;
 }
 
 // ---------- หน้า ----------
@@ -1967,110 +1979,65 @@ document.addEventListener('pointerdown',e=>{
 },{passive:true});
 })();
 
-// ===== เอฟเฟกต์เปลี่ยนหน้า: น้ำสีฟ้าไหลเข้าปกคลุมหน้าจอ (GPU ล้วน: transform/opacity) + โฟม ละออง ประกายแสง โลโก้ลอย ฟองอากาศ =====
+// ===== เอฟเฟกต์เปลี่ยนหน้า: เบลอสมูท — หน้าเก่าเบลอจางลง → สลับหน้า → รอข้อมูล+รูปที่เห็นบนจอโหลดเสร็จ → ค่อยๆ หายเบลอ =====
+// รูปที่อยู่นอกจอ (ต้องเลื่อนลงไปดู) จะไม่โหลดจนกว่าจะเลื่อนถึง (lazy) เพื่อให้หน้าขึ้นไวและประหยัดโควตา/เน็ตลูกค้า
 (function(){
 const orig=show,RM=matchMedia('(prefers-reduced-motion:reduce)');
-const WV=18,SP=1,MAXWAIT=3000,BL='#0053FF';
+const IN=240,OUT=520,MINW=140,MAXWAIT=2600,BLUR=18;
 const ov=document.createElement('div');
-ov.style.cssText='position:fixed;inset:0;overflow:hidden;z-index:120;pointer-events:none;display:none';
+ov.setAttribute('aria-hidden','true');
+ov.style.cssText='position:fixed;inset:0;z-index:120;pointer-events:none;opacity:0;visibility:hidden;background:rgba(128,140,160,.10);-webkit-backdrop-filter:blur(0px) saturate(1.05);backdrop-filter:blur(0px) saturate(1.05);will-change:opacity,backdrop-filter';
+ov.innerHTML='<i style="position:absolute;left:50%;top:42%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;opacity:0;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))"></i>';
 document.body.appendChild(ov);
-const tx=s=>typeof trs==='function'?trs(s):s;
-const loading=()=>[...app.querySelectorAll('.hs-em')].some(e=>/กำลังโหลด|ກຳລັງໂຫຼດ/.test(e.textContent));
+const sp=ov.firstChild;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const curve=()=>{let d='M0,50';for(let p=0;p<4;p++){const x=p*600;d+=' C'+(x+100)+',8 '+(x+200)+',8 '+(x+300)+',50 C'+(x+400)+',92 '+(x+500)+',92 '+(x+600)+',50'}return d};
-let layers=[],busy=false,pend=null;
-function water(color,wh,dir,dur,foam){
-  const sh=Math.round(wh*3);
-  const o=document.createElement('div');
-  o.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform;pointer-events:none';
-  const body=document.createElement('div');
-  body.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;background:'+color;
-  const strip=document.createElement('div');
-  strip.style.cssText='position:absolute;left:0;top:'+(1-sh)+'px;width:200%;height:'+sh+'px;will-change:transform';
-  strip.innerHTML='<svg viewBox="0 0 2400 100" preserveAspectRatio="none" width="100%" height="100%" style="display:block;overflow:visible"><path d="'+curve()+' V100 H0 Z" fill="'+color+'"/>'+(foam?'<path d="'+curve()+'" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>':'')+'</svg>';
-  o.appendChild(body);o.appendChild(strip);ov.appendChild(o);
-  strip.animate(dir>0?[{transform:'translate3d(0,0,0)'},{transform:'translate3d(-50%,0,0)'}]:[{transform:'translate3d(-50%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:dur,iterations:Infinity,easing:'linear'});
-  layers.push(o);
-  return {o:o,body:body,sh:sh};
-}
-const move=(L,from,to,d,delay,ease)=>L.o.animate([{transform:'translate3d(0,'+from+'px,0)'},{transform:'translate3d(0,'+to+'px,0)'}],{duration:d,delay:delay,fill:'both',easing:ease}).finished;
-function splash(L,W){
-  for(let i=0;i<12;i++){
-    const s=3+Math.round(Math.random()*4),b=document.createElement('div');
-    b.style.cssText='position:absolute;left:'+Math.round(Math.random()*W)+'px;top:'+(-Math.round(L.sh*.5))+'px;width:'+s+'px;height:'+s+'px;border-radius:50%;background:#fff;opacity:0';
-    L.o.appendChild(b);
-    const h=26+Math.random()*34,dx=(Math.random()-.5)*34;
-    b.animate([{transform:'translate(0,0)',opacity:0},{transform:'translate('+dx*.5+'px,'+(-h)+'px)',opacity:.9,offset:.45},{transform:'translate('+dx+'px,'+(h*.25)+'px)',opacity:0}],{duration:650+Math.random()*350,delay:Math.random()*600,iterations:Infinity,easing:'ease-out'});
-  }
-}
-function shine(L){
-  const d=document.createElement('div');
-  d.style.cssText='position:absolute;left:0;top:-20%;width:26%;height:140%;background:rgba(255,255,255,.14);transform:rotate(16deg);will-change:transform';
-  L.body.appendChild(d);
-  d.animate([{transform:'translateX(-180%) rotate(16deg)'},{transform:'translateX(520%) rotate(16deg)'}],{duration:2200,iterations:Infinity,easing:'ease-in-out'});
-}
-function bubbles(L,H){
-  for(let i=0;i<10;i++){
-    const s=6+Math.round(Math.random()*9),b=document.createElement('div');
-    b.style.cssText='position:absolute;left:'+(6+Math.random()*88).toFixed(1)+'%;top:'+Math.round(H*(.25+Math.random()*.7))+'px;width:'+s+'px;height:'+s+'px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);opacity:0';
-    L.body.appendChild(b);
-    b.animate([{transform:'translateY(0)',opacity:0},{opacity:.7,offset:.3},{transform:'translateY(-90px)',opacity:0}],{duration:1500+Math.random()*1000,delay:Math.random()*1000,iterations:Infinity,easing:'ease-out'});
-  }
-}
-function logo(L,H){
-  const w=document.createElement('div');
-  w.style.cssText='position:absolute;left:50%;top:'+Math.round(H*.38)+'px;width:64px;height:64px;margin-left:-32px';
-  for(let i=0;i<2;i++){
-    const r=document.createElement('div');
-    r.style.cssText='position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.75);opacity:0';
-    w.appendChild(r);
-    r.animate([{transform:'scale(1)',opacity:.8},{transform:'scale(2.8)',opacity:0}],{duration:1600,delay:i*800,iterations:Infinity,easing:'ease-out'});
-  }
-  const l=document.createElement('div');
-  l.style.cssText='position:absolute;inset:0;border-radius:18px;background:#fff;color:'+BL+';display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;overflow:hidden';
-  const im=document.querySelector('.hd .hl img'),nm=document.querySelector('.hd .hn');
-  if(im&&im.src){const g=document.createElement('img');g.src=im.src;g.style.cssText='width:100%;height:100%;object-fit:contain';l.appendChild(g)}
-  else l.textContent=((nm&&nm.textContent)||'P').trim().charAt(0).toUpperCase();
-  w.appendChild(l);
-  l.animate([{transform:'translateY(-7px) rotate(-4deg)'},{transform:'translateY(7px) rotate(4deg)'},{transform:'translateY(-7px) rotate(-4deg)'}],{duration:1800,iterations:Infinity,easing:'ease-in-out'});
-  const t=document.createElement('div');
-  t.style.cssText='position:absolute;left:-60px;right:-60px;top:92px;text-align:center;color:#fff;font-size:14px;font-weight:500';
-  t.textContent=tx('กำลังโหลด...');
-  w.appendChild(t);
-  t.animate([{opacity:1},{opacity:.35},{opacity:1}],{duration:1000,iterations:Infinity,easing:'ease-in-out'});
-  L.body.appendChild(w);
-  w.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],{duration:450,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'both'});
-}
-function cleanup(){
-  layers.forEach(l=>l.remove());layers=[];
-  app.getAnimations().forEach(a=>a.cancel());
-  app.style.willChange='';app.style.transformOrigin='';
-  ov.style.display='none';ov.style.pointerEvents='none';
-}
+const loading=()=>[...app.querySelectorAll('.hs-em')].some(e=>/กำลังโหลด|ກຳລັງໂຫຼດ/.test(e.textContent));
+// รูปที่อยู่ในจอตอนนี้ (ยังไม่โหลด) — ต้องรอให้เสร็จก่อนค่อยหายเบลอ
+const seen=()=>[...app.querySelectorAll('img')].filter(i=>{if(i.complete)return false;const r=i.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth});
+const imgsReady=()=>Promise.all(seen().map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})})));
+// ใส่ loading=lazy ให้รูปทุกรูปยกเว้น 4 รูปแรก (รูปบนสุดของหน้า) — ทำที่ตัว HTML ก่อนเบราว์เซอร์เริ่มโหลด
+const lazify=h=>{if(typeof h!=='string')return h;let n=0;return h.replace(/<img\b(?![^>]*\bloading=)/g,()=>(++n>4?'<img loading="lazy" decoding="async"':'<img decoding="async"'))};
+const A=(el,k,d,ease)=>el.animate(k,{duration:d,easing:ease,fill:'forwards'}).finished;
+let busy=false,next=null;
 show=async function(v,m){
-  if(busy){pend=[v,m];return}
-  if(RM.matches||!app.firstElementChild||(v===CUR&&m===CURM))return orig(v,m);
-  busy=true;pend=[v,m];
-  const H=innerHeight,W=innerWidth,sp=SP;
+  if(busy){next=[v,m];return}
+  const go=()=>{const f=views[v];if(typeof f!=='function')return orig(v,m);views[v]=a=>lazify(f(a));try{return orig(v,m)}finally{views[v]=f}};
+  if(RM.matches||!app.firstElementChild||(v===CUR&&m===CURM))return go();
+  busy=true;next=null;
+  let tm=0;
   try{
-    ov.style.display='block';ov.style.pointerEvents='auto';
-    app.style.willChange='transform,opacity';app.style.transformOrigin='50% 30%';
-    const back=water('#9CCBFF',WV*1.1,1,2600/sp,false),mid=water('#3C93FF',WV,-1,2000/sp,true),front=water(BL,WV*.9,1,1500/sp,true);
-    splash(front,W);splash(mid,W);shine(mid);shine(front);
-    const Ls=[back,mid,front],start=L=>H+L.sh+10;
-    const up='cubic-bezier(.45,.1,.25,1)',down='cubic-bezier(.55,0,.35,1)';
-    app.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.94)',opacity:.5}],{duration:950/sp,fill:'both',easing:'ease-in'});
-    await Promise.all(Ls.map((L,i)=>move(L,start(L),0,950/sp,i*100/sp,up)));
-    app.getAnimations().forEach(a=>a.cancel());
-    try{orig(pend[0],pend[1])}catch(e){console.error(e)}
-    bubbles(front,H);logo(front,H);
+    ov.style.visibility='visible';
+    // 1) หน้าเก่าเบลอจางลง
+    await Promise.all([
+      A(ov,[{opacity:0,backdropFilter:'blur(0px) saturate(1.05)',webkitBackdropFilter:'blur(0px) saturate(1.05)'},{opacity:1,backdropFilter:'blur('+BLUR+'px) saturate(1.05)',webkitBackdropFilter:'blur('+BLUR+'px) saturate(1.05)'}],IN,'cubic-bezier(.4,0,.2,1)'),
+      A(app,[{opacity:1,transform:'none'},{opacity:.0,transform:'scale(.99)'}],IN,'ease-out')]);
+    // 2) สลับหน้า (ซ่อนอยู่ใต้เบลอ ลูกค้าไม่เห็นตอนกำลังประกอบหน้า)
+    app.getAnimations().forEach(a=>a.cancel());app.style.opacity='0';
+    try{go()}catch(e){console.error(e);app.style.opacity=''}
+    app.style.opacity='0';
+    // วงหมุนเล็กๆ โผล่เฉพาะเมื่อรอนานกว่า ~0.4 วิ
+    tm=setTimeout(()=>sp.animate([{opacity:0},{opacity:1}],{duration:300,fill:'forwards'}),400);
+    sp.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:800,iterations:Infinity,easing:'linear'});
+    // 3) รอข้อมูล + รูปที่เห็นบนจอ (ไม่รอรูปนอกจอ)
     const t0=performance.now();
-    await wait(700/sp);
-    while(loading()&&performance.now()-t0<MAXWAIT)await wait(80);
-    app.animate([{transform:'translateY(22px) scale(.96)',opacity:0},{transform:'none',opacity:1}],{duration:900/sp,delay:260/sp,fill:'both',easing:'cubic-bezier(.22,1,.36,1)'});
-    await Promise.all([front,mid,back].map((L,i)=>move(L,0,start(L),900/sp,i*90/sp,down)));
-  }catch(e){console.error(e);try{orig(pend[0],pend[1])}catch(_){}}
-  cleanup();busy=false;pend=null;
+    await wait(MINW);
+    while(performance.now()-t0<MAXWAIT){
+      if(loading()){await wait(60);continue}
+      if(seen().length){await Promise.race([imgsReady(),wait(Math.max(60,MAXWAIT-(performance.now()-t0)))]);continue}
+      break}
+    clearTimeout(tm);
+    // 4) หายเบลอ + หน้าใหม่ค่อยๆ ชัดขึ้น
+    app.style.opacity='';
+    await Promise.all([
+      A(app,[{opacity:0,transform:'scale(1.012)',filter:'blur(10px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],OUT,'cubic-bezier(.22,1,.36,1)'),
+      A(ov,[{opacity:1,backdropFilter:'blur('+BLUR+'px) saturate(1.05)',webkitBackdropFilter:'blur('+BLUR+'px) saturate(1.05)'},{opacity:0,backdropFilter:'blur(0px) saturate(1.05)',webkitBackdropFilter:'blur(0px) saturate(1.05)'}],OUT,'cubic-bezier(.33,1,.68,1)')]);
+  }catch(e){console.error(e);try{app.style.opacity='';if(CUR!==v||CURM!==m)go()}catch(_){}}
+  clearTimeout(tm);
+  app.getAnimations().forEach(a=>a.cancel());app.style.opacity='';
+  sp.getAnimations().forEach(a=>a.cancel());sp.style.opacity='0';
+  ov.getAnimations().forEach(a=>a.cancel());ov.style.opacity='0';ov.style.visibility='hidden';
+  busy=false;
+  if(next){const n=next;next=null;show(n[0],n[1])}
 };
 })();
 
@@ -2966,4 +2933,44 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest
  else if(t.id==='swmd'){W.tm=t.value;const h=$('#swmh');if(h)h.textContent=THM[t.value][1];thR()}});
 function wyR(){const e=$('#swyp');if(e)e.innerHTML=wyH(WY(),1)}
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&(e.target.id==='swlg'||e.target.id==='swbn')){e.preventDefault();e.target.click()}});
+})();
+
+// ===== ADMIN: ระบบนับถอยหลังแพ็กเกจเว็บ (เฉพาะบัญชี EXS ตั้ง/ต่ออายุได้) =====
+// ฝั่ง Supabase: shop_secrets.rent_expires_at (null = ยังไม่เริ่มนับ = ไม่ปิดอะไร) · rpc exs_set_rent (เช็ก is_exs() ฝั่ง DB)
+// พอหมดเวลา: purchase_product และการสร้างคำขอเติมเงิน (trigger บน topup_requests) จะ error 'rent_expired' อัตโนมัติ
+(function(){
+const q=s=>document.querySelector(s);
+globalThis.isExs=()=>!!(USER&&PROF&&PROF.role==='admin'&&PROF.username==='EXS');
+const p2=n=>String(n).padStart(2,'0');
+const loc=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+let CUR_RENT=null;
+async function getRent(){try{const r=await sb.from('shop_secrets').select('rent_expires_at').eq('id',1).maybeSingle();if(r.error)throw r.error;CUR_RENT=(r.data&&r.data.rent_expires_at)||null}catch(_){}return CUR_RENT}
+function card(){const X=globalThis.PMX;if(!X)return;X.setRent(CUR_RENT);const sc=document.querySelector('.adx-st');if(sc)sc.outerHTML=X.T(X.stCard())}
+async function sync(){if(!sb||!isAdm())return;await getRent();card()}
+function sheet(){
+ const on=CUR_RENT&&new Date(CUR_RENT)>Date.now(),st=!CUR_RENT?'ຍັງບໍ່ເລີ່ມນັບເວລາ (ລະບົບຍັງບໍ່ປິດຫຍັງ)':on?'ໝົດອາຍຸ '+new Date(CUR_RENT).toLocaleString('en-GB'):'ໝົດອາຍຸແລ້ວ — ເວັບປິດການຂາຍ/ເຕີມເງິນຢູ່';
+ ttSheet(`<div class="tt-shh"><h3>⏱ ຕັ້ງເວລານັບຖອຍຫຼັງເວັບ</h3><p class="tp-sub">ເມື່ອຮອດເວລາ ເວັບຈະປິດການຂາຍ ແລະ ການເຕີມເງິນອັດຕະໂນມັດ ຈົນກວ່າຈະຕໍ່ອາຍຸ</p></div>
+<div class="tp-card" style="margin:12px 0"><small style="opacity:.75">ສະຖານະປັດຈຸບັນ</small><div style="font-weight:600;margin-top:4px">${st}</div></div>
+<div class="tt-chips">${[7,30,60,90].map(d=>`<button type="button" data-rd="${d}">+${d} ວັນ</button>`).join('')}</div>
+<label style="display:block;margin:12px 0 6px;font-size:13px;opacity:.8">ວັນ-ເວລາໝົດອາຍຸ</label>
+<input type="datetime-local" id="rtin" class="ad-in" value="${CUR_RENT?loc(new Date(CUR_RENT)):''}">
+<button class="tp-cta" id="rtgo" style="margin-top:14px">ບັນທຶກເວລາ</button>
+${CUR_RENT?'<button class="tw-gh" id="rtoff" style="width:100%;margin-top:10px;color:#ef4444">ຢຸດລະບົບນັບເວລາ (ເປີດເວັບຕະຫຼອດ)</button>':''}
+<button class="tw-gh tt-cx" style="width:100%;margin-top:10px">ຍົກເລີກ</button>`)}
+globalThis.exsRent=async function(){if(!isExs()){tpToast('ສະເພາະບັນຊີຜູ້ຕໍ່ອາຍຸເທົ່ານັ້ນ');return}await getRent();sheet()};
+async function save(v){const b=q('#rtgo')||q('#rtoff');if(b)b.disabled=true;
+ try{const r=await sb.rpc('exs_set_rent',{p_expires:v});if(r.error)throw r.error;CUR_RENT=v;tpClose();card();okPop(v?'ບັນທຶກເວລາແລ້ວ':'ຢຸດລະບົບນັບເວລາແລ້ວ')}
+ catch(x){if(b)b.disabled=false;tpToast('ບັນທຶກບໍ່ສຳເລັດ'+(x&&x.message?' ['+x.message+']':''))}}
+document.addEventListener('click',e=>{
+ const t=e.target,d=t.closest&&t.closest('[data-rd]');
+ if(d&&q('#rtin')){const base=CUR_RENT&&new Date(CUR_RENT)>Date.now()?new Date(CUR_RENT):new Date();base.setDate(base.getDate()+(+d.dataset.rd));q('#rtin').value=loc(base);return}
+ if(t.closest&&t.closest('#rtgo')){const i=q('#rtin');if(!i||!i.value){tpToast('ກະລຸນາເລືອກວັນ-ເວລາ');return}const dt=new Date(i.value);if(isNaN(dt))return;
+  if(dt<=Date.now()&&!confirm('ເວລານີ້ຜ່ານມາແລ້ວ ເວັບຈະປິດການຂາຍທັນທີ ຢືນຢັນບໍ?'))return;save(dt.toISOString());return}
+ if(t.closest&&t.closest('#rtoff')){if(confirm('ຢຸດລະບົບນັບເວລາ? ເວັບຈະບໍ່ຖືກປິດອັດຕະໂນມັດອີກ'))save(null);return}
+ if(t.closest&&t.closest('#adxrf'))setTimeout(sync,50)});
+// ซิงค์การ์ดเวลาบนหน้า Dashboard + แบนเนอร์แจ้งลูกค้าเมื่อหมดเวลา
+show=(o=>function(v,m){const r=o(v,m);
+ if(CUR==='admin')sync();
+ else if(!/^admin/.test(CUR)&&SET&&SET.rent_expired&&CUR!=='auth'&&app&&!app.querySelector('#rentbn'))app.insertAdjacentHTML('afterbegin','<div id="rentbn" data-nt style="margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#7f1d1d;color:#fff;font-size:14px;line-height:1.5">⚠️ ຮ້ານປິດການຂາຍ ແລະ ການເຕີມເງິນຊົ່ວຄາວ ກະລຸນາຕິດຕໍ່ແອດມິນ</div>');
+ return r})(show);
 })();
