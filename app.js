@@ -304,7 +304,7 @@ return adBc(e?'แก้ไขสินค้า':'เพิ่มสินค�
 <div class="tp-card"><h2>ชื่อสินค้า</h2><input class="ad-in" id="adn" maxlength="80" autocomplete="off" placeholder="ชื่อสินค้า" value="${e?esc(e.name):''}"></div>
 <div class="tp-card"><h2>เลือกหมวดหมู่ของสินค้า</h2><select class="ad-in" id="adcat"><option value="">ไม่ระบุหมวดหมู่</option></select></div>
 <div class="tp-card" id="adpc"${AD.dur?' hidden':''}><h2>ตั้งราคา</h2><div class="ad-pw"><input class="ad-in" id="adp" inputmode="numeric" autocomplete="off" placeholder="0" value="${e&&!AD.dur?Number(e.price):''}"><span>กีบ</span></div></div>
-<div class="tp-card"><div class="ad-sr"><div><h2>ขายสินค้าแบบระยะเวลา</h2><small>ตั้งราคาและจำนวนวัน/ชั่วโมงเองได้</small></div><button type="button" class="ad-sw${AD.dur?' on':''}" id="addur" role="switch" aria-checked="${AD.dur}"><i></i></button></div><div class="ad-pk${AD.dur?' on':''}" id="adpk"></div></div>
+<div class="tp-card"><div class="ad-sr"><div><h2>ຂາຍສິນຄ້າແບບໄລຍະເວລາ</h2><small>ຕັ້ງລາຄາ ແລະ ຈຳນວນວັນ/ຊົ່ວໂມງເອງໄດ້</small></div><button type="button" class="ad-sw${AD.dur?' on':''}" id="addur" role="switch" aria-checked="${AD.dur}"><i></i></button></div><div class="ad-pk${AD.dur?' on':''}" id="adpk"></div></div>
 <div class="tp-card"><h2>รายละเอียดสินค้า</h2><textarea class="ad-ta" id="add" maxlength="1000" placeholder="อธิบายสินค้า">${e?esc(e.description||''):''}</textarea></div>
 ${e?`<div class="tp-card"><div class="ad-sr"><div><h2>แสดงสินค้าในร้าน</h2><small>ปิดเพื่อซ่อนสินค้าจากลูกค้า</small></div><button type="button" class="ad-sw${AD.act?' on':''}" id="adact" role="switch"><i></i></button></div></div>`:''}
 <button class="tp-cta" id="adgo">${e?'บันทึกการแก้ไข':'บันทึกสินค้า'}</button>${e?'<button class="ad-del" id="addel" type="button">ลบสินค้า</button>':''}${(setTimeout(adPk),setTimeout(acOpts),'')}`}; // ADMIN
@@ -313,15 +313,15 @@ l.innerHTML=AD.pk.map((x,i)=>`<div class="ad-pc"><button type="button" class="ad
 function adImg(f){const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);if(!b)return tpToast('ไฟล์รูปไม่ถูกต้อง');AD.f=b;AD.rm=false;$('.ad-up .tp-pv').src=URL.createObjectURL(b);$('.ad-up').classList.add('has')},'image/jpeg',.85)};im.onerror=()=>tpToast('ไฟล์รูปไม่ถูกต้อง');im.src=u}
 async function adSave(){const g=$('#adgo'),name=$('#adn').value.trim(),lb=AD.id?'บันทึกการแก้ไข':'บันทึกสินค้า';let price=0,opts=[];
 if(!name)return tpToast('กรุณาใส่ชื่อสินค้า');
-if(AD.dur){opts=AD.pk.map(x=>({d:+x.d||0,h:+x.h||0,p:+x.p||0}));if(opts.some(o=>(!o.d&&!o.h)||!o.p))return tpToast('กรอกวัน/ชม. และราคาของแพ็กเกจให้ครบ');price=Math.min(...opts.map(o=>o.p))}
+if(AD.dur){opts=AD.pk.map(x=>({d:+x.d||0,h:+x.h||0,p:+x.p||0}));if(opts.some(o=>(!o.d&&!o.h)||!o.p))return tpToast('ຕື່ມວັນ/ຊມ. ແລະ ລາຄາຂອງແພັກເກັດໃຫ້ຄົບ');price=Math.min(...opts.map(o=>o.p))}
 else{price=parseInt($('#adp').value)||0;if(!price)return tpToast('กรุณาตั้งราคา')}
-if(!sb||!isAdm())return;g.disabled=true;g.textContent='กำลังบันทึก...';tr(g);
+if(!sb||!isAdm())return;g.disabled=true;g.textContent='ກຳລັງບັນທຶກ...';tr(g);
 try{let url=AD.rm?null:(AD.old||null);if(AD.f){const path=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.jpg',u=await sb.storage.from('product-images').upload(path,AD.f,{contentType:'image/jpeg'});if(u.error)throw u.error;url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl}
 const row={name,image_url:url,price,description:$('#add').value.trim()||null,options:opts};if(AD.catOk)row.category_id=AD.cat||null;let r;
 if(AD.id){row.is_active=AD.act;r=await sb.from('products').update(row).eq('id',AD.id)}else r=await sb.from('products').insert(row);
 if(r.error)throw r.error;okPop(AD.id?'บันทึกการแก้ไขสำเร็จ':'เพิ่มสินค้าสำเร็จ');await loadProds();show('admin-prod')}
 catch(x){g.disabled=false;g.textContent=lb;tr(g);tpToast('บันทึกไม่สำเร็จ'+(x&&x.message?' ['+x.message+']':''))}}
-async function adDel(){if(!AD.id||!sb||!isAdm()||!confirm(trs('ลบสินค้านี้ใช่ไหม?')))return;try{const r=await sb.from('products').delete().eq('id',AD.id);if(r.error)throw r.error;tpToast('ลบสินค้าแล้ว');await loadProds();show('admin-prod')}catch(x){tpToast('ลบไม่สำเร็จ'+(x&&x.message?' ['+x.message+']':''))}}
+async function adDel(){if(!AD.id||!sb||!isAdm()||!confirm(trs('ລຶບສິນຄ້ານີ້ແມ່ນບໍ?')))return;try{const r=await sb.from('products').delete().eq('id',AD.id);if(r.error)throw r.error;tpToast('ລຶບສິນຄ້າແລ້ວ');await loadProds();show('admin-prod')}catch(x){tpToast('ລຶບບໍ່ສຳເລັດ'+(x&&x.message?' ['+x.message+']':''))}}
 document.addEventListener('change',e=>{if(!e.target.classList.contains('ad-fi'))return;const f=e.target.files[0];if(f)adImg(f)}); // ADMIN
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='adp'){t.value=t.value.replace(/\D/g,'').slice(0,9);return}
 if(t.closest('.ad-pc')&&t.dataset.k){t.value=t.value.replace(/\D/g,'').slice(0,t.dataset.k==='p'?9:4);AD.pk[+t.dataset.i][t.dataset.k]=t.value;return}
@@ -341,9 +341,9 @@ const adsOpts=p=>Array.isArray(p.options)?p.options:[],adsN=(p,i)=>((p.option_st
 function adsR(){const l=$('#adsl'),p=ADS.find(x=>x.id===AS.p);if(!l||!p)return;const o=adsOpts(p);if(AS.o>=o.length)AS.o=0;const ob=o.length?optLbl(o[AS.o]):null;
 l.innerHTML=`<div class="tp-card"><h2>เลือกสินค้า</h2><select class="ad-in" id="ass">${ADS.map(x=>`<option value="${x.id}"${x.id===p.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
 ${o.length?`<div class="tp-card"><h2>เลือกระยะเวลา</h2><div class="or-ops">${o.map((x,i)=>{const b=optLbl(x);return `<button type="button" class="as-op${i===AS.o?' on':''}" data-i="${i}"><span class="n">${b.n}</span><span class="u">${b.u}</span><span class="p">เหลือ ${adsN(p,i)} ชิ้น</span></button>`}).join('')}</div></div>`:''}
-<div class="tp-card ad-sk"><div class="ad-sh">${adThumb(p)}<div><b>${esc(p.name)}${ob?' · '+ob.n+' '+ob.u:''}</b><small>คงเหลือ <i>${o.length?adsN(p,AS.o):p.stock}</i> ชิ้น · ขายแล้ว ${p.sold}</small></div></div><textarea class="ad-ta ad-sta" placeholder="วางรหัสสินค้า 1 บรรทัดต่อ 1 ชิ้น">${esc(AS.t)}</textarea><div class="ad-sa"><span class="ad-cnt">${adLines(AS.t).length} ชิ้น</span><button type="button" class="ad-sg">เติมสต็อก</button></div></div>`;tr(l);l.querySelectorAll('.ad-ta').forEach(t=>t.placeholder=trs(t.placeholder))}
+<div class="tp-card ad-sk"><div class="ad-sh">${adThumb(p)}<div><b>${esc(p.name)}${ob?' · '+ob.n+' '+ob.u:''}</b><small>ຄົງເຫຼືອ <i>${o.length?adsN(p,AS.o):p.stock}</i> ຊິ້ນ · ຂາຍແລ້ວ ${p.sold}</small></div></div><textarea class="ad-ta ad-sta" placeholder="ວາງລະຫັດສິນຄ້າ 1 ແຖວຕໍ່ 1 ຊິ້ນ">${esc(AS.t)}</textarea><div class="ad-sa"><span class="ad-cnt">${adLines(AS.t).length} ຊິ້ນ</span><button type="button" class="ad-sg">ເຕີມສະຕັອກ</button></div></div>`;tr(l);l.querySelectorAll('.ad-ta').forEach(t=>t.placeholder=trs(t.placeholder))}
 async function adsLoad(){const l=$('#adsl');if(!l||!sb)return;try{ADS=await adFetch('id,name,image_url,stock,sold,options,option_stock');if(!ADS.length){l.innerHTML=hsEmpty;tr(l);return}if(!ADS.some(x=>x.id===AS.p))AS={p:ADS[0].id,o:0,t:''};adsR()}catch(_){adErr(l)}} // ADMIN
-async function adsAdd(){const p=ADS.find(x=>x.id===AS.p),ta=$('.ad-sta'),ls=ta?adLines(ta.value):[],b=$('.ad-sg');if(!p||!ls.length||!sb||!isAdm())return;if(ls.length>500)return tpToast('ครั้งละไม่เกิน 500 ชิ้น');b.disabled=true;const oi=adsOpts(p).length?AS.o:null;
+async function adsAdd(){const p=ADS.find(x=>x.id===AS.p),ta=$('.ad-sta'),ls=ta?adLines(ta.value):[],b=$('.ad-sg');if(!p||!ls.length||!sb||!isAdm())return;if(ls.length>500)return tpToast('ເທື່ອລະບໍ່ເກີນ 500 ຊິ້ນ');b.disabled=true;const oi=adsOpts(p).length?AS.o:null;
 try{const r=await sb.from('stock_items').insert(ls.map(content=>({product_id:p.id,content,option_idx:oi})));if(r.error)throw r.error;
 const g=await sb.from('products').select('stock,option_stock,sold').eq('id',p.id).single();if(g.data)Object.assign(p,g.data);AS.t='';adsR();okPop('เติมสต็อกสำเร็จ +'+ls.length);loadProds()}
 catch(x){b.disabled=false;tpToast('เติมไม่สำเร็จ'+(x&&x.message?' ['+x.message+']':''))}} // ADMIN
@@ -389,7 +389,7 @@ function acImg(f){const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{c
 async function acSave(){const g=$('#acgo'),name=$('#acn').value.trim(),lb='บันทึกหมวดหมู่';
 if(!name)return tpToast('กรุณาใส่ชื่อหมวดหมู่');
 if(ACL.some(c=>c.id!==AC.id&&c.name.trim().toLowerCase()===name.toLowerCase()))return tpToast('มีหมวดหมู่ชื่อนี้อยู่แล้ว');
-if(!sb||!isAdm())return;g.disabled=true;g.textContent='กำลังบันทึก...';tr(g);
+if(!sb||!isAdm())return;g.disabled=true;g.textContent='ກຳລັງບັນທຶກ...';tr(g);
 try{let url=AC.rm?null:(AC.old||null);if(AC.f){const path='cat_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.jpg',u=await sb.storage.from('product-images').upload(path,AC.f,{contentType:'image/jpeg'});if(u.error)throw u.error;url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl}
 const row={name,image_url:url,is_active:AC.act};let id=AC.id,r;
 if(id){r=await sb.from('categories').update(row).eq('id',id);if(r.error)throw r.error}
@@ -399,7 +399,7 @@ if(add.length){r=await sb.from('products').update({category_id:id}).in('id',add)
 if(rem.length){r=await sb.from('products').update({category_id:null}).in('id',rem);if(r.error)throw r.error}
 okPop(AC.id?'บันทึกหมวดหมู่สำเร็จ':'เพิ่มหมวดหมู่สำเร็จ');await loadProds();show('admin-cat')}
 catch(x){g.disabled=false;g.textContent=lb;tr(g);tpToast('บันทึกไม่สำเร็จ'+(x&&x.message?' ['+x.message+']':''))}} // ADMIN
-async function acDel(){if(!AC.id||!sb||!isAdm()||!confirm(trs('ลบหมวดหมู่นี้ใช่ไหม? สินค้าในหมวดจะไม่ถูกลบ')))return;try{const r=await sb.from('categories').delete().eq('id',AC.id);if(r.error)throw r.error;tpToast('ลบหมวดหมู่แล้ว');await loadProds();show('admin-cat')}catch(x){tpToast('ลบไม่สำเร็จ'+(x&&x.message?' ['+x.message+']':''))}} // ADMIN
+async function acDel(){if(!AC.id||!sb||!isAdm()||!confirm(trs('ລຶບໝວດໝູ່ນີ້ແມ່ນບໍ? ສິນຄ້າໃນໝວດຈະບໍ່ຖືກລຶບ')))return;try{const r=await sb.from('categories').delete().eq('id',AC.id);if(r.error)throw r.error;tpToast('ລຶບໝວດໝູ່ແລ້ວ');await loadProds();show('admin-cat')}catch(x){tpToast('ລຶບບໍ່ສຳເລັດ'+(x&&x.message?' ['+x.message+']':''))}} // ADMIN
 // --- ตัวเลือกหมวดหมู่ในฟอร์มสินค้า (โหลดจากตาราง categories; ถ้าโหลดไม่ได้จะไม่ส่ง category_id เพื่อไม่ให้บันทึกสินค้าพัง)
 async function acOpts(){const s=$('#adcat');if(!s||!sb)return;try{const r=await sb.from('categories').select('id,name,is_active').order('sort_order',{ascending:true}).order('created_at',{ascending:true});if(r.error)throw r.error;if(!AD.cat&&AD.id){const q=await sb.from('products').select('category_id').eq('id',AD.id).maybeSingle();if(q.data&&q.data.category_id)AD.cat=q.data.category_id}
 s.innerHTML='<option value="">ไม่ระบุหมวดหมู่</option>'+(r.data||[]).map(c=>`<option value="${c.id}"${c.id===AD.cat?' selected':''}>${esc(c.name)}${c.is_active?'':' (ซ่อนอยู่)'}</option>`).join('');tr(s);AD.catOk=true}catch(_){}} // ADMIN
@@ -877,7 +877,7 @@ if(t==='whatsapp'&&/^\+?[\d\s-]{7,}$/.test(v))return'https://wa.me/'+v.replace(/
 if(t==='telegram'&&/^@?\w{4,}$/.test(v))return'https://t.me/'+v.replace('@','');
 return /^https?:\/\/\S+$/i.test(v)?v:null}
 // ฟอร์มตั้งค่า 4 ช่อง (ADMIN)
-const ctForm=()=>{const A=SET.contacts||[];return '<div data-nt><div class="tp-card"><h2>ช่องทางติดต่อแอดมิน (สูงสุด 4 ช่อง)</h2><small style="display:block;opacity:.75;line-height:1.6">ช่องไหนไม่ใส่ลิงก์ = ไม่แสดงให้ลูกค้า ใส่แค่ Discord ช่องเดียว หน้าติดต่อแอดมินก็จะมีแค่ Discord</small></div>'+[0,1,2,3].map(i=>{const x=A[i]||{};return `<div class="tp-card ct-ed" data-ci="${i}"><h2>ช่องที่ ${i+1}</h2><select class="ad-in ct-t" style="padding-right:14px">${Object.entries(CTT).map(([k,v])=>`<option value="${k}"${(x.type||(['facebook','discord','telegram','phone'][i]))===k?' selected':''}>${v[0]}</option>`).join('')}</select><input class="ad-in ct-u" autocomplete="off" style="padding-right:14px;margin-top:10px" placeholder="ลิงก์ / เบอร์ / @ชื่อ (เว้นว่าง = ไม่แสดง)" value="${esc(x.url_raw||x.url||'')}"><input class="ad-in ct-n" maxlength="40" style="padding-right:14px;margin-top:10px" placeholder="ข้อความที่แสดง เช่น PXPSHOP หรือ @pxpshop" value="${esc(x.name||'')}"><textarea class="ad-ta ct-d" maxlength="200" style="margin-top:10px" placeholder="คำอธิบายช่องทางนี้ (ภาษาลาว, ไม่บังคับ)">${esc(x.desc||'')}</textarea><textarea class="ad-ta ct-w" maxlength="300" style="margin-top:10px" placeholder="ใช้ช่องทางนี้เมื่อ... (1 บรรทัดต่อ 1 ข้อ, ไม่บังคับ)">${esc((x.uses||[]).join('\n'))}</textarea><label class="tp-up ad-up ct-up${x.img?' has':''}" style="margin-top:10px"><input class="st-ct" data-i="${i}" type="file" accept="image/*" hidden><img class="tp-pv" alt=""${x.img?` src="${esc(x.img)}"`:''}><span class="tp-t"><span>แตะเพื่อเลือกรูปปก (ไม่บังคับ)</span></span></label><button type="button" class="aa-btn full ct-rm" data-i="${i}" style="margin-top:8px">ลบรูปปก</button></div>`}).join('')+'</div>'};
+const ctForm=()=>{const A=SET.contacts||[];return '<div data-nt><div class="tp-card"><h2>ຊ່ອງທາງຕິດຕໍ່ແອດມິນ (ສູງສຸດ 4 ຊ່ອງ)</h2><small style="display:block;opacity:.75;line-height:1.6">ຊ່ອງໃດບໍ່ໃສ່ລິ້ງ = ບໍ່ສະແດງໃຫ້ລູກຄ້າ ໃສ່ແຕ່ Discord ຊ່ອງດຽວ ໜ້າຕິດຕໍ່ແອດມິນກໍຈະມີແຕ່ Discord</small></div>'+[0,1,2,3].map(i=>{const x=A[i]||{};return `<div class="tp-card ct-ed" data-ci="${i}"><h2>ຊ່ອງທີ່ ${i+1}</h2><select class="ad-in ct-t" style="padding-right:14px">${Object.entries(CTT).map(([k,v])=>`<option value="${k}"${(x.type||(['facebook','discord','telegram','phone'][i]))===k?' selected':''}>${v[0]}</option>`).join('')}</select><input class="ad-in ct-u" autocomplete="off" style="padding-right:14px;margin-top:10px" placeholder="ລິ້ງ / ເບີ / @ຊື່ (ເວັ້ນວ່າງ = ບໍ່ສະແດງ)" value="${esc(x.url_raw||x.url||'')}"><input class="ad-in ct-n" maxlength="40" style="padding-right:14px;margin-top:10px" placeholder="ຂໍ້ຄວາມທີ່ສະແດງ ເຊັ່ນ PXPSHOP ຫຼື @pxpshop" value="${esc(x.name||'')}"><textarea class="ad-ta ct-d" maxlength="200" style="margin-top:10px" placeholder="ຄຳອະທິບາຍຊ່ອງທາງນີ້ (ພາສາລາວ, ບໍ່ບັງຄັບ)">${esc(x.desc||'')}</textarea><textarea class="ad-ta ct-w" maxlength="300" style="margin-top:10px" placeholder="ໃຊ້ຊ່ອງທາງນີ້ເມື່ອ... (1 ແຖວຕໍ່ 1 ຂໍ້, ບໍ່ບັງຄັບ)">${esc((x.uses||[]).join('\n'))}</textarea><label class="tp-up ad-up ct-up${x.img?' has':''}" style="margin-top:10px"><input class="st-ct" data-i="${i}" type="file" accept="image/*" hidden><img class="tp-pv" alt=""${x.img?` src="${esc(x.img)}"`:''}><span class="tp-t"><span>ແຕະເພື່ອເລືອກຮູບປົກ (ບໍ່ບັງຄັບ)</span></span></label><button type="button" class="aa-btn full ct-rm" data-i="${i}" style="margin-top:8px">ລຶບຮູບປົກ</button></div>`}).join('')+'</div>'};
 // เก็บค่าจากฟอร์ม: คืน array 4 ช่อง / null ถ้าลิงก์ผิด
 function ctCollect(){const out=[];let bad=false;document.querySelectorAll('.ct-ed').forEach(c=>{const i=+c.dataset.ci,t=c.querySelector('.ct-t').value,raw=c.querySelector('.ct-u').value.trim(),u=ctUrl(t,raw);if(u===null)bad=true;
 const old=((SET.contacts||[])[i]||{});out.push({type:t,url:u||'',url_raw:raw,name:c.querySelector('.ct-n').value.trim(),desc:c.querySelector('.ct-d').value.trim(),uses:c.querySelector('.ct-w').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,5),img:SS.ci&&SS.ci[i]===0?'':old.img||'',_f:SS.ci&&SS.ci[i] instanceof Blob?SS.ci[i]:null})});return bad?null:out}
@@ -895,13 +895,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ct-rm');if(!b||
 NEED.add('topup-wait');HSB.cancel='ຍົກເລີກແລ້ວ';
 const Z2=n=>String(n).padStart(2,'0');
 const ttDate=d=>{d=new Date(d);return Z2(d.getHours())+':'+Z2(d.getMinutes())+' '+Z2(d.getDate())+'/'+Z2(d.getMonth()+1)+'/'+d.getFullYear()};
-const ttAgo=d=>{const s=Math.max(0,(Date.now()-new Date(d))/1000);if(s<60)return'เมื่อสักครู่';if(s<3600)return Math.floor(s/60)+' นาทีที่แล้ว';if(s<86400)return Math.floor(s/3600)+' ชม.ที่แล้ว';return Math.floor(s/86400)+' วันที่แล้ว'};
+const ttAgo=d=>{const s=Math.max(0,(Date.now()-new Date(d))/1000);if(s<60)return'ເມື່ອຄູ່ນີ້';if(s<3600)return Math.floor(s/60)+' ນາທີກ່ອນ';if(s<86400)return Math.floor(s/3600)+' ຊມ.ກ່ອນ';return Math.floor(s/86400)+' ມື້ກ່ອນ'};
 const ttNo=id=>'#'+String(id).slice(0,8).toUpperCase();
-const ttSt={pending:'รอตรวจสอบ',approved:'อนุมัติแล้ว',rejected:'ปฏิเสธแล้ว',cancelled:'ลูกค้ายกเลิก'};
+const ttSt={pending:'ລໍກວດສອບ',approved:'ອະນຸມັດແລ້ວ',rejected:'ປະຕິເສດແລ້ວ',cancelled:'ລູກຄ້າຍົກເລີກ'};
 const ICO={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>',glass:'<path d="M6 3h12M6 21h12M7 3v3.500a5 5 0 002 4l3 2.500-3 2.500a5 5 0 00-2 4V21M17 3v3.500a5 5 0 01-2 4L12 13l3 2.500a5 5 0 012 4V21"/>',rf:'<path d="M20 11a8 8 0 10-2.300 5.700M20 4v7h-7"/>'};
 function ttToast(t){let p=$('.tp-toast');if(!p){p=document.createElement('div');p.className='tp-toast';document.body.appendChild(p)}p.textContent=t;p.classList.add('on');setTimeout(()=>p.classList.remove('on'),2400)}
 function ttSheet(h){document.querySelectorAll('.tp-ov,.tp-sh').forEach(x=>x.remove());document.body.insertAdjacentHTML('beforeend',`<div class="tp-ov"></div><section class="tp-sh" data-nt><div class="tp-gr"></div>${h}</section>`);document.body.style.overflow='hidden';const s=$('.tp-sh');s.offsetWidth;s.classList.add('on');$('.tp-ov').classList.add('on')}
-function ttZoom(u){if(!u)return;document.body.insertAdjacentHTML('beforeend',`<div class="tt-lb"><img src="${esc(u)}" alt=""><button aria-label="ปิด">✕</button><a href="${esc(u)}" target="_blank" rel="noopener">เปิดรูปเต็ม</a></div>`)}
+function ttZoom(u){if(!u)return;document.body.insertAdjacentHTML('beforeend',`<div class="tt-lb"><img src="${esc(u)}" alt=""><button aria-label="ປິດ">✕</button><a href="${esc(u)}" target="_blank" rel="noopener">ເປີດຮູບເຕັມ</a></div>`)}
 function ttBeep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.setValueAtTime(880,a.currentTime);o.frequency.setValueAtTime(1320,a.currentTime+.12);g.gain.setValueAtTime(.18,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.4);o.start();o.stop(a.currentTime+.4)}catch(_){}}
 const twConf=()=>'<div class="tw-cf">'+Array.from({length:34},(_,i)=>`<i style="--x:${Math.random()*100}%;--d:${(Math.random()*.9).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--c:${['#12b76a','#0071FF','#f79009','#ec4899','#8b5cf6','#22d3ee'][i%6]}"></i>`).join('')+'</div>';
 function twCount(e,to){if(!e)return;const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1100);e.textContent=tpf(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)}
@@ -941,34 +941,34 @@ async function hstLoad(){const l=$('#hst');if(!l||!sb||!USER)return;try{const r=
 let TT={st:'pending',q:'',list:[],cnt:{},ch:null,iv:null,prevP:null,cur:null,act:null};
 function adStop(){if(TT.ch){try{sb.removeChannel(TT.ch)}catch(_){}TT.ch=null}clearInterval(TT.iv);TT.iv=null;TT.prevP=null;document.title=SET.shop_name||'PXPSHOP'}
 const ttBc=t=>`<div class="bc"><a href="#" data-v="home">หน้าหลัก</a> &nbsp;/&nbsp; <a href="#" data-v="admin">ห้องแอดมิน</a> &nbsp;/&nbsp; ${t}</div>`;
-views['admin-topup']=()=>`<div data-nt>${ttBc('จัดการเติมเงิน')}<div class="tt-hd"><h1 class="tp-h">จัดการเติมเงิน</h1><button class="tt-rf" id="ttrf" aria-label="รีเฟรช"><svg viewBox="0 0 24 24">${ICO.rf}</svg></button></div><div class="tt-live"><i></i><span>รับคำขอแบบเรียลไทม์ · มีเสียงแจ้งเตือนเมื่อมีคำขอใหม่</span></div><div class="tt-st" id="ttst"></div><div class="tt-tabs" id="tttabs"></div><label class="tt-sr"><input id="ttq" type="search" autocomplete="off"></label><div id="ttl"><div class="hs-em">กำลังโหลด...</div></div></div>${(setTimeout(ttInit),'')}`; // ADMIN
-function ttInit(){if(!sb||!isAdm())return;adStop();TT.st='pending';TT.q='';ttLoad();TT.ch=sb.channel('ttl').on('postgres_changes',{event:'*',schema:'public',table:'topup_requests'},()=>ttLoad(true)).subscribe();TT.iv=setInterval(()=>{if(CUR!=='admin-topup'){adStop();return}ttLoad(true)},15000);const q=$('#ttq');if(q)q.placeholder='ค้นหาชื่อผู้ใช้ / เลขคำขอ'}
+views['admin-topup']=()=>`<div data-nt>${ttBc('ຈັດການເຕີມເງິນ')}<div class="tt-hd"><h1 class="tp-h">ຈັດການເຕີມເງິນ</h1><button class="tt-rf" id="ttrf" aria-label="ຣີເຟຣດ"><svg viewBox="0 0 24 24">${ICO.rf}</svg></button></div><div class="tt-live"><i></i><span>ຮັບຄຳຂໍແບບເຣຍລໄທມ໌ · ມີສຽງແຈ້ງເຕືອນເມື່ອມີຄຳຂໍໃໝ່</span></div><div class="tt-st" id="ttst"></div><div class="tt-tabs" id="tttabs"></div><label class="tt-sr"><input id="ttq" type="search" autocomplete="off"></label><div id="ttl"><div class="hs-em">ກຳລັງໂຫຼດ...</div></div></div>${(setTimeout(ttInit),'')}`; // ADMIN
+function ttInit(){if(!sb||!isAdm())return;adStop();TT.st='pending';TT.q='';ttLoad();TT.ch=sb.channel('ttl').on('postgres_changes',{event:'*',schema:'public',table:'topup_requests'},()=>ttLoad(true)).subscribe();TT.iv=setInterval(()=>{if(CUR!=='admin-topup'){adStop();return}ttLoad(true)},15000);const q=$('#ttq');if(q)q.placeholder='ຄົ້ນຫາຊື່ຜູ້ໃຊ້ / ເລກຄຳຂໍ'}
 async function ttLoad(silent){const l=$('#ttl');if(!l||!sb||!isAdm())return;const rf=$('#ttrf');if(rf&&!silent){rf.classList.add('sp');setTimeout(()=>rf.classList.remove('sp'),800)}
-try{const[a,c]=await Promise.all([sb.rpc('admin_topup_list',{p_status:TT.st,p_limit:100}),sb.rpc('admin_topup_counts')]);if(a.error)throw a.error;TT.list=a.data||[];TT.cnt=c.data||{};const p=+TT.cnt.pending||0;if(TT.prevP!=null&&p>TT.prevP){ttBeep();ttToast('💰 มีคำขอเติมเงินใหม่ '+(p-TT.prevP)+' รายการ')}TT.prevP=p;document.title=(p?'('+p+') ':'')+(SET.shop_name||'PXPSHOP');ttDraw()}catch(x){l.innerHTML='<div class="hs-em">โหลดไม่สำเร็จ'+(x&&x.message?' ['+esc(x.message)+']':'')+'</div>'}}
+try{const[a,c]=await Promise.all([sb.rpc('admin_topup_list',{p_status:TT.st,p_limit:100}),sb.rpc('admin_topup_counts')]);if(a.error)throw a.error;TT.list=a.data||[];TT.cnt=c.data||{};const p=+TT.cnt.pending||0;if(TT.prevP!=null&&p>TT.prevP){ttBeep();ttToast('💰 ມີຄຳຂໍເຕີມເງິນໃໝ່ '+(p-TT.prevP)+' ລາຍການ')}TT.prevP=p;document.title=(p?'('+p+') ':'')+(SET.shop_name||'PXPSHOP');ttDraw()}catch(x){l.innerHTML='<div class="hs-em">ໂຫຼດບໍ່ສຳເລັດ'+(x&&x.message?' ['+esc(x.message)+']':'')+'</div>'}}
 const ttBadge=s=>`<span class="tt-bd ${s}">${ttSt[s]||s}</span>`;
-const ttCard=r=>`<div class="tp-card tt-c ${r.status}"><div class="tt-top"><button class="tt-th" data-ttz="${esc(r.slip_url||'')}" aria-label="ดูสลิป">${r.slip_url?`<img src="${esc(r.slip_url)}" alt="" loading="lazy">`:'ไม่มีสลิป'}</button><a href="#" class="tt-m" data-v="admin-review" data-m="${r.id}"><b>${esc(r.username)}</b><strong>+${tpf(Number(r.amount))} กีบ</strong><small>${ttNo(r.id)} · ${ttAgo(r.created_at)}</small>${ttBadge(r.status)}</a></div>${r.dup>0?`<div class="tt-wn">⚠️ สลิปซ้ำกับอีก ${r.dup} คำขอ</div>`:''}${r.status==='pending'?`<div class="tt-ac"><button class="tt-no" data-ttr="${r.id}">❌ ปฏิเสธ</button><button class="tt-ok" data-tta="${r.id}">✅ ยืนยัน</button></div>`:`<div class="tt-rs">${r.reviewer?'โดย '+esc(r.reviewer)+' · ':''}${r.reviewed_at?ttDate(r.reviewed_at):''}${r.reject_reason?'<br>เหตุผล: '+esc(r.reject_reason):''}</div>`}</div>`;
+const ttCard=r=>`<div class="tp-card tt-c ${r.status}"><div class="tt-top"><button class="tt-th" data-ttz="${esc(r.slip_url||'')}" aria-label="ເບິ່ງສະລິບ">${r.slip_url?`<img src="${esc(r.slip_url)}" alt="" loading="lazy">`:'ບໍ່ມີສະລິບ'}</button><a href="#" class="tt-m" data-v="admin-review" data-m="${r.id}"><b>${esc(r.username)}</b><strong>+${tpf(Number(r.amount))} ກີບ</strong><small>${ttNo(r.id)} · ${ttAgo(r.created_at)}</small>${ttBadge(r.status)}</a></div>${r.dup>0?`<div class="tt-wn">⚠️ ສະລິບຊ້ຳກັບອີກ ${r.dup} ຄຳຂໍ</div>`:''}${r.status==='pending'?`<div class="tt-ac"><button class="tt-no" data-ttr="${r.id}">❌ ປະຕິເສດ</button><button class="tt-ok" data-tta="${r.id}">✅ ຢືນຢັນ</button></div>`:`<div class="tt-rs">${r.reviewer?'ໂດຍ '+esc(r.reviewer)+' · ':''}${r.reviewed_at?ttDate(r.reviewed_at):''}${r.reject_reason?'<br>ເຫດຜົນ: '+esc(r.reject_reason):''}</div>`}</div>`;
 function ttDraw(){const c=TT.cnt,s=$('#ttst'),t=$('#tttabs'),l=$('#ttl');if(!l)return;
-s.innerHTML=`<div class="tt-sc p"><small>รอตรวจสอบ</small><b>${c.pending||0}</b></div><div class="tt-sc a"><small>อนุมัติแล้ว</small><b>${c.approved||0}</b></div><div class="tt-sc r"><small>ปฏิเสธแล้ว</small><b>${c.rejected||0}</b></div><div class="tt-sc"><small>ยอดอนุมัติวันนี้</small><b>${tpf(+c.today_sum||0)}</b></div>`;
-t.innerHTML=[['pending','รอตรวจสอบ'],['approved','อนุมัติ'],['rejected','ปฏิเสธ'],['all','ทั้งหมด']].map(x=>`<button class="tt-tab${TT.st===x[0]?' on':''}" data-tt="${x[0]}">${x[1]}${x[0]==='pending'&&c.pending>0?`<em>${c.pending}</em>`:''}</button>`).join('');
+s.innerHTML=`<div class="tt-sc p"><small>ລໍກວດສອບ</small><b>${c.pending||0}</b></div><div class="tt-sc a"><small>ອະນຸມັດແລ້ວ</small><b>${c.approved||0}</b></div><div class="tt-sc r"><small>ປະຕິເສດແລ້ວ</small><b>${c.rejected||0}</b></div><div class="tt-sc"><small>ຍອດອະນຸມັດມື້ນີ້</small><b>${tpf(+c.today_sum||0)}</b></div>`;
+t.innerHTML=[['pending','ລໍກວດສອບ'],['approved','ອະນຸມັດ'],['rejected','ປະຕິເສດ'],['all','ທັງໝົດ']].map(x=>`<button class="tt-tab${TT.st===x[0]?' on':''}" data-tt="${x[0]}">${x[1]}${x[0]==='pending'&&c.pending>0?`<em>${c.pending}</em>`:''}</button>`).join('');
 const q=TT.q.trim().toLowerCase(),a=TT.list.filter(r=>!q||r.username.toLowerCase().includes(q)||r.id.toLowerCase().startsWith(q.replace('#','')));
-l.innerHTML=a.length?a.map(ttCard).join(''):`<div class="hs-em">${TT.st==='pending'?'🎉 ไม่มีคำขอที่รอตรวจสอบ':'ไม่พบรายการ'}</div>`}
+l.innerHTML=a.length?a.map(ttCard).join(''):`<div class="hs-em">${TT.st==='pending'?'🎉 ບໍ່ມີຄຳຂໍທີ່ລໍກວດສອບ':'ບໍ່ພົບລາຍການ'}</div>`}
 const ttFind=id=>TT.list.find(x=>x.id===id)||(TT.cur&&TT.cur.id===id?TT.cur:null);
 function ttOpen(id,ap){const r=ttFind(id);if(!r)return;TT.act={id,ap};
-const sum=`<div class="tt-sum"><div class="tt-th">${r.slip_url?`<img src="${esc(r.slip_url)}" alt="">`:'—'}</div><div class="tt-m"><b>${esc(r.username)}</b><strong>+${tpf(Number(r.amount))} กีบ</strong><small>${ttNo(r.id)}</small></div></div>${r.dup>0?`<div class="tt-wn">⚠️ สลิปนี้ซ้ำกับอีก ${r.dup} คำขอ ตรวจสอบให้ดีก่อนอนุมัติ</div>`:''}`;
-ttSheet(ap?`<div class="tt-shh"><h3>✅ ยืนยันการเติมเงิน</h3><p class="tp-sub">เงินจะเข้าบัญชีลูกค้าทันที และไม่สามารถย้อนกลับได้</p></div>${sum}<button class="tp-cta tt-okc tt-go">ยืนยันเติมเงิน ${tpf(Number(r.amount))} กีบ</button><button class="tw-gh tt-cx" style="width:100%;margin-top:10px">ยกเลิก</button>`
-:`<div class="tt-shh"><h3>❌ ปฏิเสธคำขอ</h3><p class="tp-sub">เลือกเหตุผล ลูกค้าจะเห็นข้อความนี้</p></div>${sum}<div class="tt-chips">${['ยอดเงินไม่ตรง','สลิปไม่ถูกต้อง','สลิปซ้ำ','ไม่พบรายการโอน','รูปไม่ชัดเจน'].map(x=>`<button data-rs="${x}">${x}</button>`).join('')}</div><textarea class="tt-ta" maxlength="200"></textarea><button class="tp-cta tt-dn tt-go" style="margin-top:12px">ปฏิเสธคำขอ</button><button class="tw-gh tt-cx" style="width:100%;margin-top:10px">ยกเลิก</button>`);
-const ta=$('.tt-ta');if(ta)ta.placeholder='เหตุผลเพิ่มเติม (ไม่บังคับ)'}
-async function ttGo(){const a=TT.act;if(!a)return;const b=$('.tt-go');b.disabled=true;const t0=b.textContent;b.textContent='กำลังดำเนินการ...';const ta=$('.tt-ta'),why=a.ap?null:(ta&&ta.value.trim())||null;
+const sum=`<div class="tt-sum"><div class="tt-th">${r.slip_url?`<img src="${esc(r.slip_url)}" alt="">`:'—'}</div><div class="tt-m"><b>${esc(r.username)}</b><strong>+${tpf(Number(r.amount))} ກີບ</strong><small>${ttNo(r.id)}</small></div></div>${r.dup>0?`<div class="tt-wn">⚠️ ສະລິບນີ້ຊ້ຳກັບອີກ ${r.dup} ຄຳຂໍ ກວດສອບໃຫ້ດີກ່ອນອະນຸມັດ</div>`:''}`;
+ttSheet(ap?`<div class="tt-shh"><h3>✅ ຢືນຢັນການເຕີມເງິນ</h3><p class="tp-sub">ເງິນຈະເຂົ້າບັນຊີລູກຄ້າທັນທີ ແລະ ບໍ່ສາມາດຍ້ອນກັບໄດ້</p></div>${sum}<button class="tp-cta tt-okc tt-go">ຢືນຢັນເຕີມເງິນ ${tpf(Number(r.amount))} ກີບ</button><button class="tw-gh tt-cx" style="width:100%;margin-top:10px">ຍົກເລີກ</button>`
+:`<div class="tt-shh"><h3>❌ ປະຕິເສດຄຳຂໍ</h3><p class="tp-sub">ເລືອກເຫດຜົນ ລູກຄ້າຈະເຫັນຂໍ້ຄວາມນີ້</p></div>${sum}<div class="tt-chips">${['ຍອດເງິນບໍ່ກົງ','ສະລິບບໍ່ຖືກຕ້ອງ','ສະລິບຊ້ຳ','ບໍ່ພົບລາຍການໂອນ','ຮູບບໍ່ຊັດເຈນ'].map(x=>`<button data-rs="${x}">${x}</button>`).join('')}</div><textarea class="tt-ta" maxlength="200"></textarea><button class="tp-cta tt-dn tt-go" style="margin-top:12px">ປະຕິເສດຄຳຂໍ</button><button class="tw-gh tt-cx" style="width:100%;margin-top:10px">ຍົກເລີກ</button>`);
+const ta=$('.tt-ta');if(ta)ta.placeholder='ເຫດຜົນເພີ່ມເຕີມ (ບໍ່ບັງຄັບ)'}
+async function ttGo(){const a=TT.act;if(!a)return;const b=$('.tt-go');b.disabled=true;const t0=b.textContent;b.textContent='ກຳລັງດຳເນີນການ...';const ta=$('.tt-ta'),why=a.ap?null:(ta&&ta.value.trim())||null;
 try{const r=await sb.rpc('admin_review_topup',{p_id:a.id,p_approve:a.ap,p_reason:why});if(r.error)throw r.error;const q=ttFind(a.id)||{};
-ttSheet(`<div class="tt-rsl"><div class="tw-big ${a.ap?'ok':'no'}" style="width:92px;height:92px"><svg viewBox="0 0 24 24">${a.ap?ICO.ok:ICO.no}</svg></div><h3>${a.ap?'เติมเงินสำเร็จ':'ปฏิเสธคำขอแล้ว'}</h3><p class="tp-sub">${a.ap?'เพิ่ม '+tpf(Number(q.amount||0))+' กีบ ให้ '+esc(q.username||'')+' แล้ว':'แจ้งลูกค้าเรียบร้อย'}</p></div>`);
+ttSheet(`<div class="tt-rsl"><div class="tw-big ${a.ap?'ok':'no'}" style="width:92px;height:92px"><svg viewBox="0 0 24 24">${a.ap?ICO.ok:ICO.no}</svg></div><h3>${a.ap?'ເຕີມເງິນສຳເລັດ':'ປະຕິເສດຄຳຂໍແລ້ວ'}</h3><p class="tp-sub">${a.ap?'ເພີ່ມ '+tpf(Number(q.amount||0))+' ກີບ ໃຫ້ '+esc(q.username||'')+' ແລ້ວ':'ແຈ້ງລູກຄ້າຮຽບຮ້ອຍ'}</p></div>`);
 try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}TT.act=null;setTimeout(()=>{tpClose();if(CUR==='admin-topup')ttLoad(true);else if(CUR==='admin-review')trvLoad()},1500)}
-catch(x){const m=(x&&x.message)||'';b.disabled=false;b.textContent=t0;if(m.includes('already_reviewed')){ttToast('คำขอนี้ถูกดำเนินการไปแล้ว');tpClose();if(CUR==='admin-topup')ttLoad(true);else trvLoad()}else ttToast('ไม่สำเร็จ'+(m?' ['+m+']':''))}}
+catch(x){const m=(x&&x.message)||'';b.disabled=false;b.textContent=t0;if(m.includes('already_reviewed')){ttToast('ຄຳຂໍນີ້ຖືກດຳເນີນການໄປແລ້ວ');tpClose();if(CUR==='admin-topup')ttLoad(true);else trvLoad()}else ttToast('ບໍ່ສຳເລັດ'+(m?' ['+m+']':''))}}
 // หน้ารายละเอียด / ตรวจสลิป (เปิดจากการ์ด หรือจากลิงก์ใน Discord)
-views['admin-review']=m=>{const[id,act]=String(m||'').split('/');return `<div data-nt>${ttBc('<a href="#" data-v="admin-topup">จัดการเติมเงิน</a> &nbsp;/&nbsp; ตรวจสลิป')}<h1 class="tp-h">ตรวจสลิป</h1><div id="trv" data-id="${esc(id)}" data-act="${esc(act||'')}"><div class="hs-em">กำลังโหลด...</div></div></div>${(setTimeout(trvLoad),'')}`}; // ADMIN
+views['admin-review']=m=>{const[id,act]=String(m||'').split('/');return `<div data-nt>${ttBc('<a href="#" data-v="admin-topup">ຈັດການເຕີມເງິນ</a> &nbsp;/&nbsp; ກວດສະລິບ')}<h1 class="tp-h">ກວດສະລິບ</h1><div id="trv" data-id="${esc(id)}" data-act="${esc(act||'')}"><div class="hs-em">ກຳລັງໂຫຼດ...</div></div></div>${(setTimeout(trvLoad),'')}`}; // ADMIN
 async function trvLoad(){const w=$('#trv');if(!w||!sb||!isAdm())return;try{const r=await sb.rpc('admin_topup_get',{p_id:w.dataset.id});if(r.error)throw r.error;const d=r.data;TT.cur=d;const p=d.status==='pending',bal=Number(d.balance||0),amt=Number(d.amount);
-w.innerHTML=`${d.slip_url?`<img class="tt-slip" src="${esc(d.slip_url)}" alt="" data-ttz="${esc(d.slip_url)}"><p class="tw-nt">แตะรูปเพื่อขยาย</p>`:'<div class="hs-em">ลูกค้าไม่ได้แนบสลิป</div>'}${d.dup>0?`<div class="tt-wn" style="margin-bottom:12px">⚠️ สลิปนี้ซ้ำกับอีก ${d.dup} คำขอ ตรวจสอบให้ดีก่อนอนุมัติ</div>`:''}<div class="tp-card"><div class="tw-r"><span>ผู้ใช้</span><b data-u></b></div><div class="tw-r"><span>ยอดที่แจ้ง</span><b style="color:var(--ok)">+${tpf(amt)} กีบ</b></div><div class="tw-r"><span>ยอดเงินปัจจุบัน</span><b>${tpf(bal)} กีบ</b></div>${p?`<div class="tw-r"><span>ยอดหลังเติม</span><b>${tpf(bal+amt)} กีบ</b></div>`:''}<div class="tw-r"><span>เลขคำขอ</span><b>${ttNo(d.id)}</b></div><div class="tw-r"><span>เวลาส่ง</span><b>${ttDate(d.created_at)}</b></div><div class="tw-r"><span>สถานะ</span>${ttBadge(d.status)}</div>${d.reviewed_at?`<div class="tw-r"><span>ตรวจโดย</span><b>${esc(d.reviewer||'-')} · ${ttDate(d.reviewed_at)}</b></div>`:''}${d.reject_reason?`<div class="tw-r"><span>เหตุผล</span><b>${esc(d.reject_reason)}</b></div>`:''}</div>${p?`<div class="tt-ac" style="margin-top:14px"><button class="tt-no" data-ttr="${d.id}">❌ ปฏิเสธ</button><button class="tt-ok" data-tta="${d.id}">✅ ยืนยัน</button></div>`:''}`;
+w.innerHTML=`${d.slip_url?`<img class="tt-slip" src="${esc(d.slip_url)}" alt="" data-ttz="${esc(d.slip_url)}"><p class="tw-nt">ແຕະຮູບເພື່ອຂະຫຍາຍ</p>`:'<div class="hs-em">ລູກຄ້າບໍ່ໄດ້ແນບສະລິບ</div>'}${d.dup>0?`<div class="tt-wn" style="margin-bottom:12px">⚠️ ສະລິບນີ້ຊ້ຳກັບອີກ ${d.dup} ຄຳຂໍ ກວດສອບໃຫ້ດີກ່ອນອະນຸມັດ</div>`:''}<div class="tp-card"><div class="tw-r"><span>ຜູ້ໃຊ້</span><b data-u></b></div><div class="tw-r"><span>ຍອດທີ່ແຈ້ງ</span><b style="color:var(--ok)">+${tpf(amt)} ກີບ</b></div><div class="tw-r"><span>ຍອດເງິນປັດຈຸບັນ</span><b>${tpf(bal)} ກີບ</b></div>${p?`<div class="tw-r"><span>ຍອດຫຼັງເຕີມ</span><b>${tpf(bal+amt)} ກີບ</b></div>`:''}<div class="tw-r"><span>ເລກຄຳຂໍ</span><b>${ttNo(d.id)}</b></div><div class="tw-r"><span>ເວລາສົ່ງ</span><b>${ttDate(d.created_at)}</b></div><div class="tw-r"><span>ສະຖານະ</span>${ttBadge(d.status)}</div>${d.reviewed_at?`<div class="tw-r"><span>ກວດໂດຍ</span><b>${esc(d.reviewer||'-')} · ${ttDate(d.reviewed_at)}</b></div>`:''}${d.reject_reason?`<div class="tw-r"><span>ເຫດຜົນ</span><b>${esc(d.reject_reason)}</b></div>`:''}</div>${p?`<div class="tt-ac" style="margin-top:14px"><button class="tt-no" data-ttr="${d.id}">❌ ປະຕິເສດ</button><button class="tt-ok" data-tta="${d.id}">✅ ຢືນຢັນ</button></div>`:''}`;
 w.querySelector('[data-u]').textContent=d.username;
-if(w.dataset.act&&p){const a=w.dataset.act;w.dataset.act='';ttOpen(d.id,a==='approve')}}catch(x){w.innerHTML='<div class="hs-em">ไม่พบคำขอ หรือไม่มีสิทธิ์</div>'}}
+if(w.dataset.act&&p){const a=w.dataset.act;w.dataset.act='';ttOpen(d.id,a==='approve')}}catch(x){w.innerHTML='<div class="hs-em">ບໍ່ພົບຄຳຂໍ ຫຼື ບໍ່ມີສິດ</div>'}}
 document.addEventListener('click',e=>{const t=e.target;let b;
 if(b=t.closest('.tt-lb')){if(!t.closest('a'))b.remove();return}
 if(!isAdm())return;
@@ -1031,12 +1031,12 @@ const SIC={
  mon:MI('<rect x="2.500" y="3.500" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16.500v3.500M7.500 20.500h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')
 };
 const MENU=[
- ['web','หน้าเว็บ',MIC.web,'home','web'],
+ ['web','ໜ້າເວັບ',MIC.web,'home','web'],
  ['admin','Dashboard',MIC.dash,'admin'],
- ['g-prod','สินค้า & หมวดหมู่',MIC.box,[['admin-prod','จัดการสินค้า & หมวดหมู่',SIC.box],['admin-coupon','คูปอง & โค้ดฟรี',SIC.ticket],['admin-flash','Flash Sale',SIC.bolt],['admin-game','มินิเกม',SIC.pad]]],
- ['g-mem','สมาชิก & รายการ',MIC.users,[['admin-acc','จัดการสมาชิก',SIC.ucog],['admin-agent','ตัวแทนจำหน่าย',SIC.hand]]],
- ['g-pay','ระบบชำระเงิน',MIC.wallet,[['admin-topup','จัดการเติมเงิน',SIC.wallet],['admin-qr','QR ຊຳລະເງິນ',SIC.qr]]],
- ['g-api','เชื่อมต่อ API',MIC.plug,[['admin-webhook','Webhook Discord',SIC.disc]]]
+ ['g-prod','ສິນຄ້າ & ໝວດໝູ່',MIC.box,[['admin-prod','ຈັດການສິນຄ້າ & ໝວດໝູ່',SIC.box],['admin-coupon','ຄູປອງ & ໂຄ້ດຟຣີ',SIC.ticket],['admin-flash','Flash Sale',SIC.bolt],['admin-game','ມິນິເກມ',SIC.pad]]],
+ ['g-mem','ສະມາຊິກ & ລາຍການ',MIC.users,[['admin-acc','ຈັດການສະມາຊິກ',SIC.ucog],['admin-agent','ຕົວແທນຈຳໜ່າຍ',SIC.hand]]],
+ ['g-pay','ລະບົບຊຳລະເງິນ',MIC.wallet,[['admin-topup','ຈັດການເຕີມເງິນ',SIC.wallet],['admin-qr','QR ຊຳລະເງິນ',SIC.qr]]],
+ ['g-api','ເຊື່ອມຕໍ່ API',MIC.plug,[['admin-webhook','Webhook Discord',SIC.disc]]]
 ];
 const ACT={'admin-cat':'admin-prod','admin-sales':'admin-acc','admin-add':'admin-prod','admin-edit':'admin-prod','admin-stock':'admin-prod','admin-catf':'admin-cat','admin-accu':'admin-acc','admin-acclog':'admin-acc','admin-agu':'admin-agent','admin-agp':'admin-agent','admin-agkey':'admin-agent','admin-review':'admin-topup'};
 const $=s=>document.querySelector(s);
@@ -1050,29 +1050,29 @@ function stat(cls,lab,key,sub,ico,tile){
 views.admin=()=>`<div class="adx" data-nt>
 <section class="adx-st"><div class="adx-sr"><div class="adx-ti">${IC.clock}</div><div class="adx-sx">
 <span class="adx-pl"><i></i><em data-k="wst">WEBSITE STATUS: ACTIVE</em></span>
-<h2 class="adx-sh">ยังไม่นับ</h2>
-<p class="adx-sd" data-k="pkg">แพ็กเกจร้านยังไม่เริ่มนับเวลา · เมื่อกำหนดวันเช่าแล้วระบบจะแสดงเวลาคงเหลือที่นี่</p></div></div>
-<button type="button" class="adx-rn" id="adxrn">${IC.rfw}<span>ต่ออายุเว็บไซต์</span></button></section>
-<nav class="adx-bc" aria-label="breadcrumb">แผงควบคุมระบบ / ภาพรวมระบบ / รายได้สะสม</nav>
-<section class="adx-ov2"><div class="adx-or"><span class="adx-ti3">${IC.pie}</span><div class="adx-ox"><div class="adx-lb"><i></i>ADMIN DASHBOARD</div><h2>ภาพรวมสถิติรายได้</h2></div></div>
-<button type="button" class="adx-rf" id="adxrf">${IC.rf}<span>ยอดวันนี้: <b data-k="today">—</b></span></button></section>
+<h2 class="adx-sh">ຍັງບໍ່ທັນນັບ</h2>
+<p class="adx-sd" data-k="pkg">ແພັກເກດຮ້ານຍັງບໍ່ເລີ່ມນັບເວລາ · ເມື່ອກຳນົດວັນເຊົ່າແລ້ວລະບົບຈະສະແດງເວລາຄົງເຫຼືອທີ່ນີ້</p></div></div>
+<button type="button" class="adx-rn" id="adxrn">${IC.rfw}<span>ຕໍ່ອາຍຸເວັບໄຊ</span></button></section>
+<nav class="adx-bc" aria-label="breadcrumb">ແຜງຄວບຄຸມລະບົບ / ພາບລວມລະບົບ / ລາຍໄດ້ສະສົມ</nav>
+<section class="adx-ov2"><div class="adx-or"><span class="adx-ti3">${IC.pie}</span><div class="adx-ox"><div class="adx-lb"><i></i>ADMIN DASHBOARD</div><h2>ພາບລວມສະຖິຕິລາຍໄດ້</h2></div></div>
+<button type="button" class="adx-rf" id="adxrf">${IC.rf}<span>ຍອດມື້ນີ້: <b data-k="today">—</b></span></button></section>
 <div class="adx-g">
-${stat('c1','สมาชิกทั้งหมด','users',['data-k="usub"','วันนี้เพิ่ม +0 คน'],IC.users,'t1')}
-${stat('c2','กำไรทั้งหมด','profit',['data-k="psub"','วันนี้ ₭0'],IC.chart,'t2')}
-${stat('c3','ยอดขายสินค้าสะสม','sales',['','ยอดขายสินค้าทั้งหมด'],IC.bag,'t3')}
-${stat('c4','เครดิตค้างในระบบ','credit',['','ยอดเครดิตกระเป๋าผู้ใช้รวม'],IC.wallet,'t4')}
+${stat('c1','ສະມາຊິກທັງໝົດ','users',['data-k="usub"','ມື້ນີ້ເພີ່ມ +0 ຄົນ'],IC.users,'t1')}
+${stat('c2','ກຳໄລທັງໝົດ','profit',['data-k="psub"','ມື້ນີ້ ₭0'],IC.chart,'t2')}
+${stat('c3','ຍອດຂາຍສິນຄ້າສະສົມ','sales',['','ຍອດຂາຍສິນຄ້າທັງໝົດ'],IC.bag,'t3')}
+${stat('c4','ເຄຣດິດຄ້າງໃນລະບົບ','credit',['','ຍອດເຄຣດິດກະເປົາຜູ້ໃຊ້ລວມ'],IC.wallet,'t4')}
 </div>
-<section class="adx-dp"><div class="adx-dr1"><div><div class="adx-lb"><i></i>TOTAL DEPOSITS</div><h2>ยอดเติมเงินรวมทั้งหมด</h2></div><span class="adx-ti2 t5">${IC.walletb}</span></div>
+<section class="adx-dp"><div class="adx-dr1"><div><div class="adx-lb"><i></i>TOTAL DEPOSITS</div><h2>ຍອດເຕີມເງິນລວມທັງໝົດ</h2></div><span class="adx-ti2 t5">${IC.walletb}</span></div>
 <div class="adx-dv" data-k="dep">—</div>
-<div class="adx-dl"><div><span>รายการที่อนุมัติแล้ว</span><b data-k="dok">—</b></div><div><span>รอตรวจสอบ</span><b data-k="dpe">—</b></div><div><span>เติมเงินวันนี้</span><b data-k="dto">—</b></div></div></section>
-<section class="adx-tr" id="adxtr"><div class="adx-trh"><span class="adx-trt">${IC.trend}</span><div><h2>แนวโน้มยอดเติมเงิน</h2><p>กราฟวิเคราะห์ปริมาณธุรกรรมตามช่วงเวลา</p></div></div>
-<div class="adx-tabs" role="tablist">${[['d','วันนี้'],['w','อาทิตย์นี้'],['m','เดือนนี้'],['y','ปีนี้']].map(t=>`<button type="button" role="tab" class="adx-tab${t[0]==='m'?' on':''}" data-trg="${t[0]}" aria-selected="${t[0]==='m'}">${t[1]}</button>`).join('')}</div>
+<div class="adx-dl"><div><span>ລາຍການທີ່ອະນຸມັດແລ້ວ</span><b data-k="dok">—</b></div><div><span>ລໍກວດສອບ</span><b data-k="dpe">—</b></div><div><span>ເຕີມເງິນມື້ນີ້</span><b data-k="dto">—</b></div></div></section>
+<section class="adx-tr" id="adxtr"><div class="adx-trh"><span class="adx-trt">${IC.trend}</span><div><h2>ແນວໂນ້ມຍອດເຕີມເງິນ</h2><p>ກຣາຟວິເຄາະປະລິມານທຸລະກຳຕາມຊ່ວງເວລາ</p></div></div>
+<div class="adx-tabs" role="tablist">${[['d','ມື້ນີ້'],['w','ອາທິດນີ້'],['m','ເດືອນນີ້'],['y','ປີນີ້']].map(t=>`<button type="button" role="tab" class="adx-tab${t[0]==='m'?' on':''}" data-trg="${t[0]}" aria-selected="${t[0]==='m'}">${t[1]}</button>`).join('')}</div>
 <div class="adx-cv" id="adxcv"></div></section>
 </div>`;
 
 // ---------- การ์ด แนวโน้มยอดเติมเงิน (ข้อมูลจริงจาก topup_requests ที่อนุมัติแล้ว) ----------
 let TPD=[],TRG='m';
-const TMO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TMO=['ມ.ກ.','ກ.ພ.','ມ.ນ.','ມ.ສ.','ພ.ພ.','ມິ.ຖ.','ກ.ລ.','ສ.ຫ.','ກ.ຍ.','ຕ.ລ.','ພ.ຈ.','ທ.ວ.'];
 const p2=n=>String(n).padStart(2,'0');
 const axf=v=>{const a=Math.abs(v);return a>=1e6?+(v/1e6).toFixed(1)+'M':a>=1e3?+(v/1e3).toFixed(1)+'K':String(Math.round(v))};
 function trBuckets(g){
@@ -1090,7 +1090,7 @@ function trRender(){
  let st=1;if(mx>0){const raw=mx/5,pw=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/pw;st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*pw}else st=2;
  const top=st*5,W=320,H=124,L=30,R=8,T=7,B=18,pw=W-L-R,ph=H-T-B;
  const X=i=>L+(bk.length===1?pw/2:pw*i/(bk.length-1)),Y=v=>T+ph*(1-v/top);
- let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="กราฟแนวโน้มยอดเติมเงิน">`;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="ກຣາຟແນວໂນ້ມຍອດເຕີມເງິນ">`;
  for(let k=0;k<=5;k++){const y=Y(st*k);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" class="gl"/><text x="${L-5}" y="${y+2.5}" text-anchor="end" class="ax">₭${axf(st*k)}</text>`}
  const step=Math.ceil(bk.length/9);
  bk.forEach((x,i)=>{if(i%step===0||i===bk.length-1){if(i!==bk.length-1&&bk.length-1-i<step)return;s+=`<text x="${X(i)}" y="${H-5}" text-anchor="${i===0?'start':i===bk.length-1?'end':'middle'}" class="ax">${x.l}</text>`}});
@@ -1116,7 +1116,7 @@ async function load(){
  if(!sb||CUR!=='admin')return;
  const id=++TK,rf=$('#adxrf');if(rf)rf.classList.add('spin');
  put('wst',SET.maintenance?'WEBSITE STATUS: MAINTENANCE':'WEBSITE STATUS: ACTIVE');
- put('pkg','แพ็กเกจร้าน '+(SET.shop_name||'PXPSHOP')+' ยังไม่เริ่มนับเวลา · เมื่อกำหนดวันเช่าแล้วระบบจะแสดงเวลาคงเหลือที่นี่');
+ put('pkg','ແພັກເກດຮ້ານ '+(SET.shop_name||'PXPSHOP')+' ຍັງບໍ່ເລີ່ມນັບເວລາ · ເມື່ອກຳນົດວັນເຊົ່າແລ້ວລະບົບຈະສະແດງເວລາຄົງເຫຼືອທີ່ນີ້');
  try{
   const d0=new Date();d0.setHours(0,0,0,0);const iso=d0.toISOString();
   const [uc,ut,pr,od,tp,pc]=await Promise.all([
@@ -1132,14 +1132,14 @@ async function load(){
   const sales=od.reduce((s,x)=>s+N(x.total),0),sToday=od.filter(x=>new Date(x.created_at)>=d0).reduce((s,x)=>s+N(x.total),0);
   const credit=pr.reduce((s,x)=>s+N(x.balance),0);
   const dep=tp.reduce((s,x)=>s+N(x.amount),0),dToday=tp.filter(x=>x.reviewed_at&&new Date(x.reviewed_at)>=d0).reduce((s,x)=>s+N(x.amount),0);
-  put('users',tpf(uc.count||0)+' คน');put('usub','วันนี้เพิ่ม +'+tpf(ut.count||0)+' คน');
+  put('users',tpf(uc.count||0)+' ຄົນ');put('usub','ມື້ນີ້ເພີ່ມ +'+tpf(ut.count||0)+' ຄົນ');
   // ระบบยังไม่เก็บต้นทุนสินค้า → กำไร = ยอดขายรวม (ยังไม่หักต้นทุน)
-  put('profit',fm(sales));put('psub','วันนี้ '+fm(sToday));
+  put('profit',fm(sales));put('psub','ມື້ນີ້ '+fm(sToday));
   put('sales',fm(sales));put('credit',fm(credit));
   put('today',fm(sToday));
   TPD=tp;trRender();
-  put('dep',fm(dep));put('dok',tpf(tp.length)+' รายการ');put('dpe',tpf(pc.count||0)+' รายการ');put('dto',fm(dToday));
- }catch(e){if(id===TK)tpToast('โหลดข้อมูลไม่สำเร็จ')}
+  put('dep',fm(dep));put('dok',tpf(tp.length)+' ລາຍການ');put('dpe',tpf(pc.count||0)+' ລາຍການ');put('dto',fm(dToday));
+ }catch(e){if(id===TK)tpToast('ໂຫຼດຂໍ້ມູນບໍ່ສຳເລັດ')}
  finally{if(id===TK){const r=$('#adxrf');if(r)r.classList.remove('spin')}}
 }
 
@@ -1179,7 +1179,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 document.addEventListener('click',e=>{
  const gh=e.target.closest('.adx-gh');
  if(gh){const w=gh.parentNode,o=!w.classList.contains('open');w.parentNode.querySelectorAll('.adx-gw.open').forEach(x=>{x.classList.remove('open');x.querySelector('.adx-gh').setAttribute('aria-expanded','false')});if(o){w.classList.add('open');gh.setAttribute('aria-expanded','true')}return}
- if(e.target.closest('.adx-soon')){tpToast('ยังไม่เปิดใช้งาน');return}
+ if(e.target.closest('.adx-soon')){tpToast('ຍັງບໍ່ເປີດໃຊ້ງານ');return}
  if(e.target.closest('.adx-dr [data-v]'))setOpen(false);
  if(e.target.closest('#adxrn')){tpToast('ยังไม่เปิดใช้งาน');return}
  if(e.target.closest('#adxrf'))load();
@@ -2158,96 +2158,96 @@ const mgGo='<span class="ct-go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/
 async function mgFetch(){const[m,k]=await Promise.all([aaRpc('admin_agent_members'),aaRpc('admin_agent_keys').catch(()=>null)]);MGS.mem=Array.isArray(m)?m:[];if(Array.isArray(k))MGS.keys=k}
 
 // --- หน้ารายชื่อตัวแทน
-views['admin-agent']=()=>aaBc('จัดการตัวแทน')+`<h1 class="tp-h">จัดการตัวแทน</h1><div class="aa-stats" id="mgst">${'<div class="aa-st"><b>-</b><small>&nbsp;</small></div>'.repeat(4)}</div>
-<button class="tp-cta" type="button" data-v="admin-agkey" style="margin-bottom:16px">สร้างคีย์ตัวแทน</button>
-<div class="tp-card"><input class="ad-in" id="mgq" type="search" autocomplete="off" placeholder="ค้นหาชื่อผู้ใช้" value="${esc(MGS.q)}"></div><div id="mgl"><div class="hs-em">กำลังโหลด...</div></div>${(setTimeout(mgInit),'')}`; // ADMIN
+views['admin-agent']=()=>aaBc('ຈັດການຕົວແທນ')+`<h1 class="tp-h">ຈັດການຕົວແທນ</h1><div class="aa-stats" id="mgst">${'<div class="aa-st"><b>-</b><small>&nbsp;</small></div>'.repeat(4)}</div>
+<button class="tp-cta" type="button" data-v="admin-agkey" style="margin-bottom:16px">ສ້າງຄີຕົວແທນ</button>
+<div class="tp-card"><input class="ad-in" id="mgq" type="search" autocomplete="off" placeholder="ຄົ້ນຫາຊື່ຜູ້ໃຊ້" value="${esc(MGS.q)}"></div><div id="mgl"><div class="hs-em">ກຳລັງໂຫຼດ...</div></div>${(setTimeout(mgInit),'')}`; // ADMIN
 async function mgInit(){const l=$('#mgl');if(!l||!sb)return;try{await mgFetch();if(CUR!=='admin-agent')return;mgStats();mgList()}catch(x){acErr(l,x)}}
-function mgStats(){const el=$('#mgst');if(!el)return;const M=MGS.mem,v=[M.length,M.filter(m=>m.target&&m.target.status==='running').length,M.filter(m=>m.target&&m.target.status==='achieved').length,MGS.keys.filter(k=>mgKS(k)==='ok').length],L=['ตัวแทนทั้งหมด','เป้ายอดกำลังวิ่ง','ทำยอดสำเร็จ','คีย์ที่ใช้ได้'];el.innerHTML=v.map((n,i)=>`<div class="aa-st"><b>${tpf(n)}</b><small>${L[i]}</small></div>`).join('');tr(el)}
-const mgRow=m=>{const t=m.target;return `<a href="#" class="tp-card ad-sh aa-row" data-v="admin-agu" data-m="${m.id}"><span class="aa-av">${esc((m.username||'?').charAt(0).toUpperCase())}</span><div><b>${esc(m.username)}${m.is_personal?'<em class="aa-b ad">ราคาเฉพาะ</em>':''}${t?mgChip(t.status):''}</b><small>${t?tpf(+t.progress||0)+' / '+tpf(+t.amount||0)+' กีบ':'ยังไม่ได้ตั้งเป้ายอด'}</small>${t?mgBar(t):''}</div>${mgGo}</a>`};
-function mgList(){const l=$('#mgl');if(!l)return;const q=MGS.q.trim().toLowerCase(),d=MGS.mem.filter(m=>!q||(m.username||'').toLowerCase().includes(q));l.innerHTML=d.length?d.map(mgRow).join(''):'<div class="hs-em">'+(MGS.mem.length?'ไม่พบตัวแทน':'ยังไม่มีตัวแทน')+'</div>';tr(l)} // ADMIN
+function mgStats(){const el=$('#mgst');if(!el)return;const M=MGS.mem,v=[M.length,M.filter(m=>m.target&&m.target.status==='running').length,M.filter(m=>m.target&&m.target.status==='achieved').length,MGS.keys.filter(k=>mgKS(k)==='ok').length],L=['ຕົວແທນທັງໝົດ','ເປົ້າຍອດກຳລັງແລ່ນ','ເຮັດຍອດສຳເລັດ','ຄີທີ່ໃຊ້ໄດ້'];el.innerHTML=v.map((n,i)=>`<div class="aa-st"><b>${tpf(n)}</b><small>${L[i]}</small></div>`).join('');tr(el)}
+const mgRow=m=>{const t=m.target;return `<a href="#" class="tp-card ad-sh aa-row" data-v="admin-agu" data-m="${m.id}"><span class="aa-av">${esc((m.username||'?').charAt(0).toUpperCase())}</span><div><b>${esc(m.username)}${m.is_personal?'<em class="aa-b ad">ລາຄາສະເພາະ</em>':''}${t?mgChip(t.status):''}</b><small>${t?tpf(+t.progress||0)+' / '+tpf(+t.amount||0)+' ກີບ':'ຍັງບໍ່ໄດ້ຕັ້ງເປົ້າຍອດ'}</small>${t?mgBar(t):''}</div>${mgGo}</a>`};
+function mgList(){const l=$('#mgl');if(!l)return;const q=MGS.q.trim().toLowerCase(),d=MGS.mem.filter(m=>!q||(m.username||'').toLowerCase().includes(q));l.innerHTML=d.length?d.map(mgRow).join(''):'<div class="hs-em">'+(MGS.mem.length?'ບໍ່ພົບຕົວແທນ':'ຍັງບໍ່ມີຕົວແທນ')+'</div>';tr(l)} // ADMIN
 
 // --- หน้ารายละเอียดตัวแทน
-views['admin-agu']=m=>mgBcS('รายละเอียด')+`<div id="mgu"><div class="hs-em">กำลังโหลด...</div></div>${(setTimeout(()=>mgULoad(m)),'')}`; // ADMIN
-async function mgULoad(id){const l=$('#mgu');if(!l||!sb)return;try{await mgFetch();if(CUR!=='admin-agu'||CURM!==id)return;MGU=MGS.mem.find(x=>x.id===id)||null;if(!MGU){l.innerHTML='<div class="hs-em">ไม่พบตัวแทน (อาจถูกปลดแล้ว)</div>';tr(l);return}mgUR()}catch(x){acErr(l,x)}}
+views['admin-agu']=m=>mgBcS('ລາຍລະອຽດ')+`<div id="mgu"><div class="hs-em">ກຳລັງໂຫຼດ...</div></div>${(setTimeout(()=>mgULoad(m)),'')}`; // ADMIN
+async function mgULoad(id){const l=$('#mgu');if(!l||!sb)return;try{await mgFetch();if(CUR!=='admin-agu'||CURM!==id)return;MGU=MGS.mem.find(x=>x.id===id)||null;if(!MGU){l.innerHTML='<div class="hs-em">ບໍ່ພົບຕົວແທນ (ອາດຖືກປົດແລ້ວ)</div>';tr(l);return}mgUR()}catch(x){acErr(l,x)}}
 function mgUR(){const l=$('#mgu');if(!l||!MGU)return;const m=MGU,t=m.target,run=t&&t.status==='running';
-const tg=t?`<div class="tp-card"><h2>เป้ายอด ${mgChip(t.status)}</h2><div class="mg-big">${tpf(+t.progress||0)}<span> / ${tpf(+t.amount||0)} กีบ</span></div>${mgBar(t)}
-<div class="aa-kv" style="margin-top:10px"><span>ระยะเวลา</span><b>${t.days} วัน</b></div><div class="aa-kv"><span>เริ่มนับ</span><b>${aaD(t.start)}</b></div>
-<div class="aa-kv"><span>ครบกำหนด</span><b>${aaD(t.end)}${run?' · เหลือ '+mgDays(t.end)+' วัน':''}</b></div>
-<div class="aa-kv"><span>ยังขาดอีก</span><b>${tpf(Math.max(0,(+t.amount||0)-(+t.progress||0)))} กีบ</b></div>
-<div class="aa-acts" style="margin-top:12px"><button class="aa-btn" data-mg="tset">แก้ไขเป้ายอด</button><button class="aa-btn no" data-mg="tclr">ยกเลิกเป้ายอด</button></div></div>`
-:`<div class="tp-card"><h2>เป้ายอด</h2><p class="aa-hint">ยังไม่ได้ตั้งเป้ายอด ตั้งยอดที่ตัวแทนต้องทำให้ถึงภายในระยะเวลาที่กำหนด</p><button class="tp-cta" data-mg="tset">ตั้งเป้ายอด</button></div>`;
-l.innerHTML=`<div class="tp-card"><div class="aa-hd"><span class="aa-av big">${esc((m.username||'?').charAt(0).toUpperCase())}</span><div><b>${esc(m.username)}</b><em class="aa-b ad">${m.is_personal?'ราคาเฉพาะ':esc(m.list_name||'')}</em><small>เป็นตัวแทนตั้งแต่ ${aaD(m.since)}</small></div></div></div>
-<div class="tp-card"><div class="aa-sts"><div><b>${tpf(+m.orders||0)}</b><small>ออเดอร์</small></div><div><b>${tpf(+m.spent||0)}</b><small>ยอดซื้อรวม (กีบ)</small></div><div><b>${tpf(+m.balance||0)}</b><small>ยอดเงินคงเหลือ</small></div></div></div>
+const tg=t?`<div class="tp-card"><h2>ເປົ້າຍອດ ${mgChip(t.status)}</h2><div class="mg-big">${tpf(+t.progress||0)}<span> / ${tpf(+t.amount||0)} ກີບ</span></div>${mgBar(t)}
+<div class="aa-kv" style="margin-top:10px"><span>ໄລຍະເວລາ</span><b>${t.days} ມື້</b></div><div class="aa-kv"><span>ເລີ່ມນັບ</span><b>${aaD(t.start)}</b></div>
+<div class="aa-kv"><span>ຄົບກຳນົດ</span><b>${aaD(t.end)}${run?' · ເຫຼືອ '+mgDays(t.end)+' ມື້':''}</b></div>
+<div class="aa-kv"><span>ຍັງຂາດອີກ</span><b>${tpf(Math.max(0,(+t.amount||0)-(+t.progress||0)))} ກີບ</b></div>
+<div class="aa-acts" style="margin-top:12px"><button class="aa-btn" data-mg="tset">ແກ້ໄຂເປົ້າຍອດ</button><button class="aa-btn no" data-mg="tclr">ຍົກເລີກເປົ້າຍອດ</button></div></div>`
+:`<div class="tp-card"><h2>ເປົ້າຍອດ</h2><p class="aa-hint">ຍັງບໍ່ໄດ້ຕັ້ງເປົ້າຍອດ ຕັ້ງຍອດທີ່ຕົວແທນຕ້ອງເຮັດໃຫ້ຮອດພາຍໃນໄລຍະເວລາທີ່ກຳນົດ</p><button class="tp-cta" data-mg="tset">ຕັ້ງເປົ້າຍອດ</button></div>`;
+l.innerHTML=`<div class="tp-card"><div class="aa-hd"><span class="aa-av big">${esc((m.username||'?').charAt(0).toUpperCase())}</span><div><b>${esc(m.username)}</b><em class="aa-b ad">${m.is_personal?'ລາຄາສະເພາະ':esc(m.list_name||'')}</em><small>ເປັນຕົວແທນຕັ້ງແຕ່ ${aaD(m.since)}</small></div></div></div>
+<div class="tp-card"><div class="aa-sts"><div><b>${tpf(+m.orders||0)}</b><small>ອໍເດີ</small></div><div><b>${tpf(+m.spent||0)}</b><small>ຍອດຊື້ລວມ (ກີບ)</small></div><div><b>${tpf(+m.balance||0)}</b><small>ຍອດເງິນຄົງເຫຼືອ</small></div></div></div>
 ${tg}
-<div class="tp-card"><h2>ราคาตัวแทน</h2><div class="aa-kv"><span>กลุ่มราคา</span><b>${m.is_personal?'ราคาเฉพาะคนนี้':esc(m.list_name||'-')}</b></div><div class="aa-kv"><span>ส่วนลดทั้งกลุ่ม</span><b>${+m.discount_pct||0}%</b></div>
-<div class="aa-kv"><span>สินค้าที่ปรับราคาเอง</span><b>${m.is_personal?(+m.overrides||0)+' รายการ':'ยังไม่ได้ปรับ'}</b></div>
-<p class="aa-hint" style="margin:8px 0 12px">เลือกปรับราคาแต่ละสินค้าให้ตัวแทนคนนี้ได้ ไม่กระทบตัวแทนคนอื่น</p><button class="tp-cta" type="button" data-v="admin-agp" data-m="${m.id}">ปรับราคาสินค้า</button></div>
-<div class="tp-card aa-ban"><h2>ปลดจากตัวแทน</h2><p class="aa-hint">ตัวแทนจะกลับไปซื้อราคาปกติ ราคาเฉพาะและเป้ายอดจะถูกลบ</p><button class="tp-cta aa-red" data-mg="rm">ปลดจากตัวแทน</button></div>`;tr(l)} // ADMIN
+<div class="tp-card"><h2>ລາຄາຕົວແທນ</h2><div class="aa-kv"><span>ກຸ່ມລາຄາ</span><b>${m.is_personal?'ລາຄາສະເພາະຄົນນີ້':esc(m.list_name||'-')}</b></div><div class="aa-kv"><span>ສ່ວນຫຼຸດທັງກຸ່ມ</span><b>${+m.discount_pct||0}%</b></div>
+<div class="aa-kv"><span>ສິນຄ້າທີ່ປັບລາຄາເອງ</span><b>${m.is_personal?(+m.overrides||0)+' ລາຍການ':'ຍັງບໍ່ໄດ້ປັບ'}</b></div>
+<p class="aa-hint" style="margin:8px 0 12px">ເລືອກປັບລາຄາແຕ່ລະສິນຄ້າໃຫ້ຕົວແທນຄົນນີ້ໄດ້ ບໍ່ກະທົບຕົວແທນຄົນອື່ນ</p><button class="tp-cta" type="button" data-v="admin-agp" data-m="${m.id}">ປັບລາຄາສິນຄ້າ</button></div>
+<div class="tp-card aa-ban"><h2>ປົດອອກຈາກຕົວແທນ</h2><p class="aa-hint">ຕົວແທນຈະກັບໄປຊື້ລາຄາປົກກະຕິ ລາຄາສະເພາະແລະເປົ້າຍອດຈະຖືກລຶບ</p><button class="tp-cta aa-red" data-mg="rm">ປົດອອກຈາກຕົວແທນ</button></div>`;tr(l)} // ADMIN
 
 // --- ตั้ง/แก้เป้ายอด + ระยะเวลา
 function mgTgSh(){if(!MGU)return;const t=MGU.target;MGT.days=t?+t.days:30;
-aaSheet(`<h3>${t?'แก้ไขเป้ายอด':'ตั้งเป้ายอด'}</h3><p class="tp-sub">${esc(MGU.username)} · ต้องทำยอดซื้อให้ถึงเป้าภายในระยะเวลาที่กำหนด</p>
-<input class="ad-in" id="mgamt" inputmode="numeric" autocomplete="off" placeholder="ยอดเป้าหมาย (กีบ)" value="${t?tpf(+t.amount):''}">
-<span class="mg-lb">ระยะเวลา</span><div class="aa-dur" id="mgdur">${[7,15,30,90].map(d=>`<button type="button" class="aa-chip" data-mg="tday" data-val="${d}">${d} วัน</button>`).join('')}</div>
-<input class="ad-in" id="mgdays" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="หรือกรอกจำนวนวันเอง" value="${MGT.days}">
-<p class="aa-pv" id="mgtpv"></p><button class="tp-cta" id="mgbg" data-mg="tgo" style="margin-top:8px" disabled>บันทึกเป้ายอด</button><button class="aa-cx" data-mg="x">ยกเลิก</button>`);mgTgUpd()}
+aaSheet(`<h3>${t?'ແກ້ໄຂເປົ້າຍອດ':'ຕັ້ງເປົ້າຍອດ'}</h3><p class="tp-sub">${esc(MGU.username)} · ຕ້ອງເຮັດຍອດຊື້ໃຫ້ຮອດເປົ້າພາຍໃນໄລຍະເວລາທີ່ກຳນົດ</p>
+<input class="ad-in" id="mgamt" inputmode="numeric" autocomplete="off" placeholder="ຍອດເປົ້າໝາຍ (ກີບ)" value="${t?tpf(+t.amount):''}">
+<span class="mg-lb">ໄລຍະເວລາ</span><div class="aa-dur" id="mgdur">${[7,15,30,90].map(d=>`<button type="button" class="aa-chip" data-mg="tday" data-val="${d}">${d} ມື້</button>`).join('')}</div>
+<input class="ad-in" id="mgdays" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ຫຼືປ້ອນຈຳນວນວັນເອງ" value="${MGT.days}">
+<p class="aa-pv" id="mgtpv"></p><button class="tp-cta" id="mgbg" data-mg="tgo" style="margin-top:8px" disabled>ບັນທຶກເປົ້າຍອດ</button><button class="aa-cx" data-mg="x">ຍົກເລີກ</button>`);mgTgUpd()}
 function mgTgUpd(){const a=mgN(($('#mgamt')||{}).value),d=mgN(($('#mgdays')||{}).value),ok=a>0&&d>=1&&d<=3650,pv=$('#mgtpv'),g=$('#mgbg');if(!g)return;
 document.querySelectorAll('#mgdur .aa-chip').forEach(c=>c.classList.toggle('on',+c.dataset.val===d));g.disabled=!ok;
-if(pv){pv.classList.remove('err');if(ok){const e=new Date(Date.now()+d*864e5);pv.textContent=trs('เริ่มนับยอดตั้งแต่ตอนนี้ · ครบกำหนด ')+aaD(e)}else pv.textContent=''}}
+if(pv){pv.classList.remove('err');if(ok){const e=new Date(Date.now()+d*864e5);pv.textContent=trs('ເລີ່ມນັບຍອດຕັ້ງແຕ່ດຽວນີ້ · ຄົບກຳນົດ ')+aaD(e)}else pv.textContent=''}}
 async function mgTgGo(){const g=$('#mgbg');if(!MGU||!g||g.disabled)return;const a=mgN($('#mgamt').value),d=mgN($('#mgdays').value);g.disabled=true;
-try{await aaRpc('admin_set_agent_target',{p_user:MGU.id,p_amount:a,p_days:d});tpClose();okPop('บันทึกเป้ายอดแล้ว');await mgULoad(MGU.id)}catch(x){g.disabled=false;tpToast(mgM(x))}} // ADMIN
-async function mgTgClr(){if(!MGU||!confirm(trs('ยกเลิกเป้ายอดของ '+MGU.username+' ใช่ไหม?')))return;try{await aaRpc('admin_set_agent_target',{p_user:MGU.id,p_amount:0,p_days:1});okPop('ยกเลิกเป้ายอดแล้ว');await mgULoad(MGU.id)}catch(x){tpToast(mgM(x))}}
-async function mgRm(){if(!MGU||!confirm(trs('ปลด '+MGU.username+' ออกจากตัวแทนใช่ไหม? ราคาเฉพาะและเป้ายอดจะถูกลบ')))return;try{await aaRpc('admin_remove_agent',{p_user:MGU.id});okPop('ปลดจากตัวแทนแล้ว');show('admin-agent')}catch(x){tpToast(mgM(x))}} // ADMIN
+try{await aaRpc('admin_set_agent_target',{p_user:MGU.id,p_amount:a,p_days:d});tpClose();okPop('ບັນທຶກເປົ້າຍອດແລ້ວ');await mgULoad(MGU.id)}catch(x){g.disabled=false;tpToast(mgM(x))}} // ADMIN
+async function mgTgClr(){if(!MGU||!confirm(trs('ຍົກເລີກເປົ້າຍອດຂອງ '+MGU.username+' ແມ່ນບໍ?')))return;try{await aaRpc('admin_set_agent_target',{p_user:MGU.id,p_amount:0,p_days:1});okPop('ຍົກເລີກເປົ້າຍອດແລ້ວ');await mgULoad(MGU.id)}catch(x){tpToast(mgM(x))}}
+async function mgRm(){if(!MGU||!confirm(trs('ປົດ '+MGU.username+' ອອກຈາກຕົວແທນແມ່ນບໍ? ລາຄາສະເພາະແລະເປົ້າຍອດຈະຖືກລຶບ')))return;try{await aaRpc('admin_remove_agent',{p_user:MGU.id});okPop('ປົດອອກຈາກຕົວແທນແລ້ວ');show('admin-agent')}catch(x){tpToast(mgM(x))}} // ADMIN
 
 // --- ปรับราคาให้ตัวแทนรายสินค้า (แก้ครั้งแรกจะแยกเป็นราคาเฉพาะคนนี้ ไม่กระทบตัวแทนคนอื่น)
-views['admin-agp']=m=>mgBcS(`<a href="#" data-v="admin-agu" data-m="${m}">รายละเอียด</a> &nbsp;/&nbsp; ปรับราคา`)+`<h1 class="tp-h">ปรับราคาตัวแทน</h1><div id="mgp"><div class="hs-em">กำลังโหลด...</div></div>${(setTimeout(()=>mgPLoad(m)),'')}`; // ADMIN
-async function mgPLoad(id){const l=$('#mgp');if(!l||!sb)return;try{await mgFetch();if(CUR!=='admin-agp'||CURM!==id)return;const m=MGS.mem.find(x=>x.id===id);if(!m){l.innerHTML='<div class="hs-em">ไม่พบตัวแทน (อาจถูกปลดแล้ว)</div>';tr(l);return}
+views['admin-agp']=m=>mgBcS(`<a href="#" data-v="admin-agu" data-m="${m}">ລາຍລະອຽດ</a> &nbsp;/&nbsp; ປັບລາຄາ`)+`<h1 class="tp-h">ປັບລາຄາຕົວແທນ</h1><div id="mgp"><div class="hs-em">ກຳລັງໂຫຼດ...</div></div>${(setTimeout(()=>mgPLoad(m)),'')}`; // ADMIN
+async function mgPLoad(id){const l=$('#mgp');if(!l||!sb)return;try{await mgFetch();if(CUR!=='admin-agp'||CURM!==id)return;const m=MGS.mem.find(x=>x.id===id);if(!m){l.innerHTML='<div class="hs-em">ບໍ່ພົບຕົວແທນ (ອາດຖືກປົດແລ້ວ)</div>';tr(l);return}
 const[pr,ov]=await Promise.all([sb.from('products').select('id,name,price,options,image_url,is_active').order('created_at',{ascending:false}),aaRpc('admin_agent_prices',{p_list:m.list_id})]);if(pr.error)throw pr.error;if(CUR!=='admin-agp'||CURM!==id)return;
 const o={};(ov||[]).forEach(x=>o[x.product_id+':'+x.option_idx]=+x.price);MGP={id,m,prods:pr.data||[],ov:o,ed:{...o},busy:0};mgPR()}catch(x){acErr(l,x)}}
-const mgOpL=(o,i)=>{const d=+o.d||0,h=+o.h||0,s=((d?d+' วัน ':'')+(h?h+' ชม.':'')).trim();return s||'แพ็กเกจ '+(i+1)};
+const mgOpL=(o,i)=>{const d=+o.d||0,h=+o.h||0,s=((d?d+' ມື້ ':'')+(h?h+' ຊມ.':'')).trim();return s||'ແພັກເກັດ '+(i+1)};
 const mgDef=r=>Math.max(0,Math.round(r*(1-(+MGP.m.discount_pct||0)/100)));
-function mgPRow(k,lb,retail){const v=MGP.ed[k];return `<div class="mg-pr${v!=null?' set':''}" data-mgr="${k}"><div class="mg-pl"><b>${esc(lb)}</b><small>ราคาปกติ ${tpf(retail)}${(+MGP.m.discount_pct||0)>0?' · ตามกลุ่ม '+tpf(mgDef(retail)):''}</small></div><div class="mg-pi"><input class="ad-in" data-mgp="${k}" inputmode="numeric" autocomplete="off" placeholder="${tpf(mgDef(retail))}" value="${v!=null?tpf(v):''}"><button type="button" class="mg-rs" data-mg="prs" data-k="${k}"${v!=null?'':' hidden'} aria-label="reset">×</button></div></div>`}
+function mgPRow(k,lb,retail){const v=MGP.ed[k];return `<div class="mg-pr${v!=null?' set':''}" data-mgr="${k}"><div class="mg-pl"><b>${esc(lb)}</b><small>ລາຄາປົກກະຕິ ${tpf(retail)}${(+MGP.m.discount_pct||0)>0?' · ຕາມກຸ່ມ '+tpf(mgDef(retail)):''}</small></div><div class="mg-pi"><input class="ad-in" data-mgp="${k}" inputmode="numeric" autocomplete="off" placeholder="${tpf(mgDef(retail))}" value="${v!=null?tpf(v):''}"><button type="button" class="mg-rs" data-mg="prs" data-k="${k}"${v!=null?'':' hidden'} aria-label="reset">×</button></div></div>`}
 function mgPR(){const l=$('#mgp');if(!l||!MGP)return;const m=MGP.m;
-l.innerHTML=`<div class="tp-card"><div class="aa-hd"><span class="aa-av">${esc((m.username||'?').charAt(0).toUpperCase())}</span><div><b>${esc(m.username)}</b><small>${m.is_personal?'ใช้ราคาเฉพาะคนนี้':'ใช้ราคากลุ่ม '+esc(m.list_name||'')}</small></div></div>
-<p class="aa-hint" style="margin:12px 0 0">กรอกราคาที่ต้องการให้ตัวแทนคนนี้ซื้อ ช่องที่เว้นว่างจะใช้ราคาปกติ${(+m.discount_pct||0)>0?' หักส่วนลดกลุ่ม '+(+m.discount_pct)+'%':''} การปรับนี้มีผลกับคนนี้คนเดียว</p></div>`+
-(MGP.prods.length?MGP.prods.map(p=>{const op=Array.isArray(p.options)?p.options:[];return `<div class="tp-card mg-pc"><div class="mg-ph"><div class="ph">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:PH}</div><b>${esc(p.name)}${p.is_active?'':'<em class="aa-b">ซ่อนอยู่</em>'}</b></div>`+
-(op.length?op.map((o,i)=>mgPRow(p.id+':'+i,mgOpL(o,i),+o.p||0)).join(''):mgPRow(p.id+':-1','ราคาปกติ',+p.price||0))+'</div>'}).join(''):'<div class="hs-em">ยังไม่มีสินค้า</div>')+
-`<div class="mg-sv" id="mgsv" hidden><span id="mgsc"></span><button class="tp-cta" type="button" id="mgsb" data-mg="psave">บันทึก</button></div>`;tr(l);mgPUpd()}
+l.innerHTML=`<div class="tp-card"><div class="aa-hd"><span class="aa-av">${esc((m.username||'?').charAt(0).toUpperCase())}</span><div><b>${esc(m.username)}</b><small>${m.is_personal?'ໃຊ້ລາຄາສະເພາະຄົນນີ້':'ໃຊ້ລາຄາກຸ່ມ '+esc(m.list_name||'')}</small></div></div>
+<p class="aa-hint" style="margin:12px 0 0">ປ້ອນລາຄາທີ່ຕ້ອງການໃຫ້ຕົວແທນຄົນນີ້ຊື້ ຊ່ອງທີ່ປ່ອຍວ່າງຈະໃຊ້ລາຄາປົກກະຕິ${(+m.discount_pct||0)>0?' ຫັກສ່ວນຫຼຸດກຸ່ມ '+(+m.discount_pct)+'%':''} ການປັບນີ້ມີຜົນກັບຄົນນີ້ຄົນດຽວ</p></div>`+
+(MGP.prods.length?MGP.prods.map(p=>{const op=Array.isArray(p.options)?p.options:[];return `<div class="tp-card mg-pc"><div class="mg-ph"><div class="ph">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:PH}</div><b>${esc(p.name)}${p.is_active?'':'<em class="aa-b">ເຊື່ອງຢູ່</em>'}</b></div>`+
+(op.length?op.map((o,i)=>mgPRow(p.id+':'+i,mgOpL(o,i),+o.p||0)).join(''):mgPRow(p.id+':-1','ລາຄາປົກກະຕິ',+p.price||0))+'</div>'}).join(''):'<div class="hs-em">ຍັງບໍ່ມີສິນຄ້າ</div>')+
+`<div class="mg-sv" id="mgsv" hidden><span id="mgsc"></span><button class="tp-cta" type="button" id="mgsb" data-mg="psave">ບັນທຶກ</button></div>`;tr(l);mgPUpd()}
 function mgPCh(){const r=[],ks=new Set([...Object.keys(MGP.ov),...Object.keys(MGP.ed)]);ks.forEach(k=>{const a=MGP.ov[k]==null?null:MGP.ov[k],b=MGP.ed[k]==null?null:MGP.ed[k];if(a!==b)r.push({k,pid:k.slice(0,36),idx:+k.slice(37),v:b})});return r}
 function mgPUpd(){if(!MGP)return;const n=mgPCh().length,sv=$('#mgsv');document.querySelectorAll('[data-mgr]').forEach(r=>{const k=r.dataset.mgr,v=MGP.ed[k],a=MGP.ov[k]==null?null:MGP.ov[k],b=v==null?null:v;r.classList.toggle('set',v!=null);r.classList.toggle('chg',a!==b);const x=r.querySelector('.mg-rs');if(x)x.hidden=v==null});
-if(sv){sv.hidden=!n;const c=$('#mgsc');if(c)c.textContent=trs('เปลี่ยนแปลง ')+n+trs(' รายการ')}}
+if(sv){sv.hidden=!n;const c=$('#mgsc');if(c)c.textContent=trs('ປ່ຽນແປງ ')+n+trs(' ລາຍການ')}}
 function mgPRs(k){if(!MGP)return;MGP.ed[k]=null;const i=document.querySelector('[data-mgp="'+k+'"]');if(i)i.value='';mgPUpd()}
 async function mgPSave(){if(!MGP||MGP.busy)return;const ch=mgPCh();if(!ch.length)return;MGP.busy=1;const b=$('#mgsb');if(b)b.disabled=true;const id=MGP.id;
 try{let lid=MGP.m.list_id;if(!MGP.m.is_personal){const r=await aaRpc('admin_agent_personalize',{p_user:id});lid=r.id;MGP.m.is_personal=true;MGP.m.list_id=lid}
-await Promise.all(ch.map(c=>aaRpc('admin_set_agent_price',{p_list:lid,p_product:c.pid,p_opt:c.idx,p_price:c.v})));okPop('บันทึกราคาแล้ว')}catch(x){tpToast(mgM(x))}
+await Promise.all(ch.map(c=>aaRpc('admin_set_agent_price',{p_list:lid,p_product:c.pid,p_opt:c.idx,p_price:c.v})));okPop('ບັນທຶກລາຄາແລ້ວ')}catch(x){tpToast(mgM(x))}
 if(CUR==='admin-agp'&&CURM===id)await mgPLoad(id)} // ADMIN
 
 // --- จุดสร้างคีย์ตัวแทน (คีย์ขึ้นต้น PXR-)
-views['admin-agkey']=()=>mgBcS('สร้างคีย์')+`<h1 class="tp-h">สร้างคีย์ตัวแทน</h1><div id="mgk"><div class="hs-em">กำลังโหลด...</div></div>${(setTimeout(mgKInit),'')}`; // ADMIN
+views['admin-agkey']=()=>mgBcS('ສ້າງຄີ')+`<h1 class="tp-h">ສ້າງຄີຕົວແທນ</h1><div id="mgk"><div class="hs-em">ກຳລັງໂຫຼດ...</div></div>${(setTimeout(mgKInit),'')}`; // ADMIN
 async function mgKInit(){const l=$('#mgk');if(!l||!sb)return;try{const[a,k]=await Promise.all([aaRpc('admin_agent_lists'),aaRpc('admin_agent_keys')]);if(CUR!=='admin-agkey')return;MGS.lists=(a||[]).filter(x=>!x.is_personal);MGS.keys=k||[];if(!MGS.lists.some(x=>x.id===MGK.list))MGK.list=(MGS.lists[0]||{}).id||'';mgKR()}catch(x){acErr(l,x)}}
-const mgLOpt=()=>MGS.lists.map(x=>`<option value="${x.id}"${x.id===MGK.list?' selected':''}>${esc(x.name)} · ส่วนลด ${+x.discount_pct||0}%</option>`).join('');
+const mgLOpt=()=>MGS.lists.map(x=>`<option value="${x.id}"${x.id===MGK.list?' selected':''}>${esc(x.name)} · ສ່ວນຫຼຸດ ${+x.discount_pct||0}%</option>`).join('');
 function mgKR(){const l=$('#mgk');if(!l)return;
-l.innerHTML=`<div class="tp-card"><h2>คีย์ใหม่</h2>
-<span class="mg-lb" style="margin-top:0">กลุ่มราคา</span><select class="ad-in" id="mglist" style="margin-top:6px">${mgLOpt()}</select><button type="button" class="aa-chip sm" data-mg="newlist" style="margin-top:8px">+ สร้างกลุ่มราคาใหม่</button>
-<span class="mg-lb">จำนวนคีย์ที่สร้าง</span><div class="mg-ch">${[1,5,10,20,50].map(n=>`<button type="button" class="aa-chip" data-mg="kn" data-val="${n}">${n}</button>`).join('')}</div>
-<span class="mg-lb">ใช้ได้กี่ครั้งต่อคีย์</span><input class="ad-in" id="mgmax" inputmode="numeric" maxlength="4" autocomplete="off" value="1" style="margin-top:6px">
-<span class="mg-lb">อายุคีย์</span><div class="mg-ch">${[[0,'ไม่หมดอายุ'],[7,'7 วัน'],[30,'30 วัน'],[90,'90 วัน']].map(([d,t])=>`<button type="button" class="aa-chip" data-mg="kd" data-val="${d}">${t}</button>`).join('')}</div>
-<span class="mg-lb">ป้ายกำกับ (ไม่บังคับ)</span><input class="ad-in" id="mglbl" maxlength="60" autocomplete="off" placeholder="เช่น ล็อตแรก / ชื่อคนที่จะให้" style="margin-top:6px">
-<p class="aa-pv">คีย์จะขึ้นต้นด้วย <b class="mg-ex">PXR-XXXX-XXXX-XXXX</b></p>
-<button class="tp-cta" id="mgkbg" data-mg="kgo"${MGK.list?'':' disabled'}>สร้างคีย์</button></div>
-<div class="tp-card"><h2>คีย์ทั้งหมด</h2><div class="aa-fl" id="mgkf">${[['all','ทั้งหมด'],['ok','ใช้ได้'],['used','ใช้หมดแล้ว'],['exp','หมดอายุ'],['off','ถูกปิด']].map(([k,t])=>`<button type="button" class="aa-chip" data-mg="kfl" data-val="${k}">${t}</button>`).join('')}</div></div><div id="mgkl"></div>`;tr(l);mgKChips();mgKL()}
+l.innerHTML=`<div class="tp-card"><h2>ຄີໃໝ່</h2>
+<span class="mg-lb" style="margin-top:0">ກຸ່ມລາຄາ</span><select class="ad-in" id="mglist" style="margin-top:6px">${mgLOpt()}</select><button type="button" class="aa-chip sm" data-mg="newlist" style="margin-top:8px">+ ສ້າງກຸ່ມລາຄາໃໝ່</button>
+<span class="mg-lb">ຈຳນວນຄີທີ່ສ້າງ</span><div class="mg-ch">${[1,5,10,20,50].map(n=>`<button type="button" class="aa-chip" data-mg="kn" data-val="${n}">${n}</button>`).join('')}</div>
+<span class="mg-lb">ໃຊ້ໄດ້ຈັກຄັ້ງຕໍ່ຄີ</span><input class="ad-in" id="mgmax" inputmode="numeric" maxlength="4" autocomplete="off" value="1" style="margin-top:6px">
+<span class="mg-lb">ອາຍຸຄີ</span><div class="mg-ch">${[[0,'ບໍ່ໝົດອາຍຸ'],[7,'7 ມື້'],[30,'30 ມື້'],[90,'90 ມື້']].map(([d,t])=>`<button type="button" class="aa-chip" data-mg="kd" data-val="${d}">${t}</button>`).join('')}</div>
+<span class="mg-lb">ປ້າຍກຳກັບ (ບໍ່ບັງຄັບ)</span><input class="ad-in" id="mglbl" maxlength="60" autocomplete="off" placeholder="ເຊັ່ນ ລ໋ອດທຳອິດ / ຊື່ຄົນທີ່ຈະໃຫ້" style="margin-top:6px">
+<p class="aa-pv">ຄີຈະຂຶ້ນຕົ້ນດ້ວຍ <b class="mg-ex">PXR-XXXX-XXXX-XXXX</b></p>
+<button class="tp-cta" id="mgkbg" data-mg="kgo"${MGK.list?'':' disabled'}>ສ້າງຄີ</button></div>
+<div class="tp-card"><h2>ຄີທັງໝົດ</h2><div class="aa-fl" id="mgkf">${[['all','ທັງໝົດ'],['ok','ໃຊ້ໄດ້'],['used','ໃຊ້ໝົດແລ້ວ'],['exp','ໝົດອາຍຸ'],['off','ຖືກປິດ']].map(([k,t])=>`<button type="button" class="aa-chip" data-mg="kfl" data-val="${k}">${t}</button>`).join('')}</div></div><div id="mgkl"></div>`;tr(l);mgKChips();mgKL()}
 function mgKChips(){document.querySelectorAll('[data-mg="kn"]').forEach(c=>c.classList.toggle('on',+c.dataset.val===MGK.n));document.querySelectorAll('[data-mg="kd"]').forEach(c=>c.classList.toggle('on',+c.dataset.val===MGK.days));document.querySelectorAll('[data-mg="kfl"]').forEach(c=>c.classList.toggle('on',c.dataset.val===MGS.kf))}
-const mgKRow=k=>{const s=mgKL_[mgKS(k)];return `<div class="tp-card mg-kr"><div class="mg-kh"><code>${esc(k.key)}</code><em class="aa-b mg-${s[1]}">${s[0]}</em></div><small>${k.label?esc(k.label)+' · ':''}${esc(k.list_name||'')} · ใช้แล้ว ${k.used_count}/${k.max_uses}${k.expires_at?' · หมดอายุ '+aaD(k.expires_at):''}</small><div class="mg-ka"><button class="aa-btn" type="button" data-mg="kcopy" data-k="${k.id}">คัดลอก</button><button class="aa-btn" type="button" data-mg="ktog" data-k="${k.id}">${k.is_active?'ปิดใช้งาน':'เปิดใช้งาน'}</button>${k.used_count>0?'':`<button class="aa-btn no" type="button" data-mg="kdel" data-k="${k.id}">ลบ</button>`}</div></div>`};
-function mgKL(){const l=$('#mgkl');if(!l)return;const d=MGS.keys.filter(k=>MGS.kf==='all'||mgKS(k)===MGS.kf);l.innerHTML=d.length?d.map(mgKRow).join(''):'<div class="hs-em">ยังไม่มีคีย์</div>';tr(l);mgKChips()}
+const mgKRow=k=>{const s=mgKL_[mgKS(k)];return `<div class="tp-card mg-kr"><div class="mg-kh"><code>${esc(k.key)}</code><em class="aa-b mg-${s[1]}">${s[0]}</em></div><small>${k.label?esc(k.label)+' · ':''}${esc(k.list_name||'')} · ໃຊ້ແລ້ວ ${k.used_count}/${k.max_uses}${k.expires_at?' · ໝົດອາຍຸ '+aaD(k.expires_at):''}</small><div class="mg-ka"><button class="aa-btn" type="button" data-mg="kcopy" data-k="${k.id}">ຄັດລອກ</button><button class="aa-btn" type="button" data-mg="ktog" data-k="${k.id}">${k.is_active?'ປິດໃຊ້ງານ':'ເປີດໃຊ້ງານ'}</button>${k.used_count>0?'':`<button class="aa-btn no" type="button" data-mg="kdel" data-k="${k.id}">ລຶບ</button>`}</div></div>`};
+function mgKL(){const l=$('#mgkl');if(!l)return;const d=MGS.keys.filter(k=>MGS.kf==='all'||mgKS(k)===MGS.kf);l.innerHTML=d.length?d.map(mgKRow).join(''):'<div class="hs-em">ຍັງບໍ່ມີຄີ</div>';tr(l);mgKChips()}
 async function mgKRefresh(){const k=await aaRpc('admin_agent_keys');MGS.keys=k||[];mgKL()}
 async function mgKGo(){const g=$('#mgkbg');if(MGK.busy||!MGK.list||!g)return;const mx=Math.min(1000,Math.max(1,mgN($('#mgmax').value)||1));MGK.busy=1;g.disabled=true;
 try{const ks=await aaRpc('admin_create_agent_keys',{p_list:MGK.list,p_count:MGK.n,p_label:$('#mglbl').value.trim()||null,p_max_uses:mx,p_days:MGK.days||null});mgKOut(ks||[]);await mgKRefresh()}catch(x){tpToast(mgM(x))}finally{MGK.busy=0;g.disabled=false}} // ADMIN
-function mgKOut(ks){aaSheet(`<h3>สร้างคีย์สำเร็จ</h3><p class="tp-sub">${ks.length} คีย์ · ส่งให้ตัวแทนไปกรอกที่เมนู "สมัครตัวแทน"</p><div class="mg-keys" id="mgout"></div><button class="tp-cta" data-mg="cpall">คัดลอกทั้งหมด</button><button class="aa-cx" data-mg="x">เสร็จสิ้น</button>`);$('#mgout').textContent=ks.join('\n')}
-function mgNlSh(){aaSheet(`<h3>สร้างกลุ่มราคาใหม่</h3><p class="tp-sub">กลุ่มราคาใช้ผูกกับคีย์ ส่วนลดจะใช้กับทุกสินค้า (ปรับรายสินค้ารายคนได้ภายหลัง)</p><input class="ad-in" id="mgnn" maxlength="40" autocomplete="off" placeholder="ชื่อกลุ่มราคา"><input class="ad-in" id="mgnd" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="ส่วนลด % (0-90)" value="0" style="margin-top:12px"><button class="tp-cta" id="mgnb" data-mg="nlgo" style="margin-top:16px">สร้างกลุ่มราคา</button><button class="aa-cx" data-mg="x">ยกเลิก</button>`)}
-async function mgNlGo(){const n=$('#mgnn').value.trim(),d=mgN($('#mgnd').value),g=$('#mgnb');if(!n)return tpToast('กรุณากรอกชื่อกลุ่มราคา');if(d>90)return tpToast('ส่วนลดต้องไม่เกิน 90%');g.disabled=true;
-try{const r=await aaRpc('admin_create_price_list',{p_name:n,p_discount:d,p_note:null});MGK.list=r.id;const a=await aaRpc('admin_agent_lists');MGS.lists=(a||[]).filter(x=>!x.is_personal);tpClose();const s=$('#mglist');if(s)s.innerHTML=mgLOpt();const b=$('#mgkbg');if(b)b.disabled=false;okPop('สร้างกลุ่มราคาแล้ว')}catch(x){g.disabled=false;tpToast(mgM(x))}}
+function mgKOut(ks){aaSheet(`<h3>ສ້າງຄີສຳເລັດ</h3><p class="tp-sub">${ks.length} ຄີ · ສົ່ງໃຫ້ຕົວແທນໄປປ້ອນທີ່ເມນູ "ສະໝັກຕົວແທນ"</p><div class="mg-keys" id="mgout"></div><button class="tp-cta" data-mg="cpall">ຄັດລອກທັງໝົດ</button><button class="aa-cx" data-mg="x">ສຳເລັດ</button>`);$('#mgout').textContent=ks.join('\n')}
+function mgNlSh(){aaSheet(`<h3>ສ້າງກຸ່ມລາຄາໃໝ່</h3><p class="tp-sub">ກຸ່ມລາຄາໃຊ້ຜູກກັບຄີ ສ່ວນຫຼຸດຈະໃຊ້ກັບທຸກສິນຄ້າ (ປັບລາຍສິນຄ້າລາຍຄົນໄດ້ພາຍຫຼັງ)</p><input class="ad-in" id="mgnn" maxlength="40" autocomplete="off" placeholder="ຊື່ກຸ່ມລາຄາ"><input class="ad-in" id="mgnd" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="ສ່ວນຫຼຸດ % (0-90)" value="0" style="margin-top:12px"><button class="tp-cta" id="mgnb" data-mg="nlgo" style="margin-top:16px">ສ້າງກຸ່ມລາຄາ</button><button class="aa-cx" data-mg="x">ຍົກເລີກ</button>`)}
+async function mgNlGo(){const n=$('#mgnn').value.trim(),d=mgN($('#mgnd').value),g=$('#mgnb');if(!n)return tpToast('ກະລຸນາປ້ອນຊື່ກຸ່ມລາຄາ');if(d>90)return tpToast('ສ່ວນຫຼຸດຕ້ອງບໍ່ເກີນ 90%');g.disabled=true;
+try{const r=await aaRpc('admin_create_price_list',{p_name:n,p_discount:d,p_note:null});MGK.list=r.id;const a=await aaRpc('admin_agent_lists');MGS.lists=(a||[]).filter(x=>!x.is_personal);tpClose();const s=$('#mglist');if(s)s.innerHTML=mgLOpt();const b=$('#mgkbg');if(b)b.disabled=false;okPop('ສ້າງກຸ່ມລາຄາແລ້ວ')}catch(x){g.disabled=false;tpToast(mgM(x))}}
 async function mgKTg(id){const k=MGS.keys.find(x=>x.id===id);if(!k)return;try{await aaRpc('admin_set_agent_key_active',{p_id:id,p_active:!k.is_active});await mgKRefresh()}catch(x){tpToast(mgM(x))}}
-async function mgKDel(id){const k=MGS.keys.find(x=>x.id===id);if(!k||!confirm(trs('ลบคีย์ '+k.key+' ใช่ไหม?')))return;try{await aaRpc('admin_delete_agent_key',{p_id:id});await mgKRefresh()}catch(x){tpToast(mgM(x))}}
+async function mgKDel(id){const k=MGS.keys.find(x=>x.id===id);if(!k||!confirm(trs('ລຶບຄີ '+k.key+' ແມ່ນບໍ?')))return;try{await aaRpc('admin_delete_agent_key',{p_id:id});await mgKRefresh()}catch(x){tpToast(mgM(x))}}
 
 // --- เหตุการณ์ (เฉพาะแอดมิน)
 document.addEventListener('click',e=>{if(!isAdm())return;const b=e.target.closest('[data-mg]');if(!b||b.disabled)return;e.preventDefault();const a=b.dataset.mg,v=b.dataset.val;

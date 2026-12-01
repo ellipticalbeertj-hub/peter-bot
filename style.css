@@ -2015,3 +2015,10 @@ body.adm-mode #sxt,body.adm-mode .sx-top{display:none!important}
 .sw-fb{margin:22px 0 0 16px;padding-left:16px;border-left:2px solid #1c1c1c;transition:opacity .2s}
 .sw-fb.off{opacity:.38;pointer-events:none}
 .sw-fb .sw-tr+.sw-tr{margin-top:16px;padding-top:16px;border-top:1px solid #1a1a1a}
+
+/* fix: white bg on overscroll/pull-to-refresh in dark theme */
+html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+html[data-theme=dark]{background:#000!important;background-color:#000!important;color-scheme:dark}
+html[data-theme=dark] body{background:#000!important}
+html[data-theme=light]{color-scheme:light}
+body{overscroll-behavior-y:none}
