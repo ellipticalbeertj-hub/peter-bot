@@ -2557,24 +2557,25 @@ views['admin-agent']=()=>{AG.tab='keys';AG.ed={};AG.q='';AG.ready=false;aInit(0)
 <p class="ag-sub">ຈັດການ API Key ແລະ ລາຄາສິນຄ້າຕົວແທນ</p>
 <button type="button" class="ag-add" id="agnew">${IC.key.replace(/width="22" height="22"/,'width="20" height="20"')}<span>ສ້າງ API Key ໃໝ່</span></button>
 <div class="ag-g" id="agst"></div>
-<section class="ag-card"><div class="ag-tabs" id="agtb" role="tablist"></div><div id="agb"><div class="ag-em">ກຳລັງໂຫຼດ...</div></div></section></div>`};
+<section class="ag-card"><div class="ag-tabs" id="agtb" role="tablist"></div><div id="pxagb"><div class="ag-em">ກຳລັງໂຫຼດ...</div></div></section></div>`};
 
-function aInit(n){if(!$('#agb')){if(n<60)setTimeout(()=>aInit(n+1),50);return}aLoad()}
+function aInit(n){if(!$('#pxagb')){if(n<60)setTimeout(()=>aInit(n+1),50);return}aLoad()}
 async function aLoad(keep){
- if(!sb)return;
+ if(!sb){const b=$('#pxagb');if(b)b.innerHTML='<div class="ag-em">ເຊື່ອມຕໍ່ Supabase ບໍ່ໄດ້ (sb ວ່າງ) ກວດ SB_URL/SB_KEY ຫຼືອິນເຕີເນັດ</div>';return}
+ const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout: ເຊີບເວີຕອບຊ້າເກີນ')),ms))]);
  try{
-  const[k,l,m,pr,rt]=await Promise.all([rpc('admin_agent_keys'),rpc('admin_agent_lists'),rpc('admin_agent_members'),
+  const[k,l,m,pr,rt]=await tmo(Promise.all([rpc('admin_agent_keys'),rpc('admin_agent_lists'),rpc('admin_agent_members'),
    sb.from('products').select('id,name,price,options,is_active,deleted_at,sort_order').order('sort_order',{ascending:true}).order('created_at',{ascending:false}),
-   sb.from('shop_secrets').select('rent_expires_at').eq('id',1).maybeSingle()]);
+   sb.from('shop_secrets').select('rent_expires_at').eq('id',1).maybeSingle()]),15000);
   if(!rt.error&&rt.data){X.setRent(rt.data.rent_expires_at||null);const sc=document.querySelector('.ag .adx-st');if(sc)sc.outerHTML=X.stCard()}
   if(pr.error)throw pr.error;
   AG.keys=Array.isArray(k)?k:[];AG.lists=Array.isArray(l)?l:[];AG.mem=Array.isArray(m)?m:[];
   AG.prods=(pr.data||[]).filter(p=>p.is_active&&!p.deleted_at);
   AG.spent=AG.mem.reduce((a,x)=>a+(+x.spent||0),0);
   const L=lists();if(!AG.sel||!L.some(x=>x.id===AG.sel))AG.sel=L.length?L[0].id:null;
-  await aPrices();
+  await tmo(aPrices(),15000);
   AG.ready=true;aR();
- }catch(x){const b=$('#agb');if(b)b.innerHTML='<div class="ag-em">ໂຫຼດຂໍ້ມູນບໍ່ສຳເລັດ'+(x&&x.message?' ['+esc(x.message)+']':'')+'</div>'}
+ }catch(x){const b=$('#pxagb');if(b)b.innerHTML='<div class="ag-em">ໂຫຼດຂໍ້ມູນບໍ່ສຳເລັດ'+(x&&x.message?' ['+esc(x.message)+']':'')+'</div>'}
 }
 async function aPrices(){
  AG.prices={};
@@ -2595,7 +2596,7 @@ function aR(){
  const its=items(),sl=selList(),ov=Object.keys(AG.prices).length;
  const tb=$('#agtb');
  if(tb)tb.innerHTML=`<button type="button" role="tab" class="ag-tab${AG.tab==='keys'?' on':''}" data-t="keys">${IC.key.replace(/width="22" height="22"/,'width="19" height="19"')}<span>API Keys</span><em>${AG.keys.length}</em></button><button type="button" role="tab" class="ag-tab${AG.tab==='prices'?' on':''}" data-t="prices">${IC.box}<span>ລາຄາສິນຄ້າຕົວແທນ</span><em>${ov}/${its.length}</em></button><button type="button" role="tab" class="ag-tab${AG.tab==='mem'?' on':''}" data-t="mem">${IC.users}<span>ຕົວແທນ</span><em>${AG.mem.length}</em></button>`;
- const b=$('#agb');if(!b)return;
+ const b=$('#pxagb');if(!b)return;
  if(AG.tab==='keys')b.innerHTML=aKeys();else if(AG.tab==='prices')b.innerHTML=aPr(its,sl);else b.innerHTML=aMem();
 }
 function aKeys(){
@@ -2711,7 +2712,7 @@ document.addEventListener('input',e=>{
  }
  if(t.id==='agcnt'||t.id==='agqt')t.value=t.value.replace(/\D/g,'').slice(0,t.id==='agcnt'?2:12);
 });
-function aRP(){const b=$('#agb');if(b&&AG.tab==='prices')b.innerHTML=aPr(items(),selList())}
+function aRP(){const b=$('#pxagb');if(b&&AG.tab==='prices')b.innerHTML=aPr(items(),selList())}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mClose()});
 show=(o=>function(v,m){mClose();return o(v,m)})(show);
 })();
