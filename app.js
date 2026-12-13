@@ -581,6 +581,7 @@ const maint=()=>!!(SET.maintenance&&!isAdm());
 async function loadSettings(){try{if(sb){const r=await sb.rpc('public_settings');if(r.data)SET={...SET,...r.data}}}catch(_){}
 try{if(sb){const x=await sb.rpc('public_site_extra');if(x.data)SET={...SET,...x.data}}}catch(_){}
 try{if(sb){const q=await sb.rpc('public_brand');if(q.data&&typeof q.data==='object')SET.brand=q.data}}catch(_){}
+try{if(sb){const q=await sb.rpc('public_stat_cards');if(!q.error)SET.stats=q.data}}catch(_){}
 try{if(sb){const q=await sb.from('payment_qrs').select('id,bank,image_url,account_no,account_name').order('created_at');if(!q.error&&Array.isArray(q.data))PQL=q.data}}catch(_){}
 ctsSync();TPMIN=SET.topup_min;TPMAX=SET.topup_max;TPQR=SET.topup_qr_url||'';brand(document)}
 function brand(r){const n=SET.shop_name||'PXPSHOP';document.title=n;document.querySelectorAll('.dh b,.hd .hn').forEach(e=>{e.textContent=n});const w=document.createTreeWalker(r===document?document.body:r,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode())if(x.nodeValue.includes('PXPSHOP'))x.nodeValue=x.nodeValue.split('PXPSHOP').join(n);
@@ -1047,7 +1048,7 @@ const MENU=[
  ['g-mem','ສະມາຊິກ & ລາຍການ',MIC.users,[['admin-acc','ຈັດການສະມາຊິກ',SIC.ucog],['admin-agent','ຕົວແທນຈຳໜ່າຍ',SIC.hand]]],
  ['g-pay','ລະບົບຊຳລະເງິນ',MIC.wallet,[['admin-topup','ຈັດການເຕີມເງິນ',SIC.wallet],['admin-qr','QR ຊຳລະເງິນ',SIC.qr]]],
  ['g-api','ເຊື່ອມຕໍ່ API',MIC.plug,[['admin-webhook','Webhook Discord',SIC.disc]]],
- ['g-set','ຕັ້ງຄ່າເວັບໄຊ',MIC.cog,[['admin-color','ປັບສີເວັບ',SIC.pal],['admin-brand','ຂໍ້ມູນພື້ນຖານ',SIC.brand],['admin-snow','ເອັບເຟັກຫິມະ',SIC.snow]]]
+ ['g-set','ຕັ້ງຄ່າເວັບໄຊ',MIC.cog,[['admin-color','ປັບສີເວັບ',SIC.pal],['admin-brand','ຂໍ້ມູນພື້ນຖານ',SIC.brand],['admin-stats','ກາດສະຖິຕິ',SIC.brand],['admin-snow','ເອັບເຟັກຫິມະ',SIC.snow]]]
 ];
 const ACT={'admin-cat':'admin-prod','admin-sales':'admin-acc','admin-add':'admin-prod','admin-edit':'admin-prod','admin-stock':'admin-prod','admin-catf':'admin-cat','admin-accu':'admin-acc','admin-acclog':'admin-acc','admin-agu':'admin-agent','admin-agp':'admin-agent','admin-agkey':'admin-agent','admin-review':'admin-topup'};
 const $=s=>document.querySelector(s);
@@ -3059,7 +3060,7 @@ const SLD=[['logo','ຂະໜາດໂລໂກ້',20,46],['name','ຂະໜາ
 let D=null,SV=null,NV='',LF=null,LR=false,LU=null,busy=false;
 function apply(){const b=SET&&SET.brand;if(!b||typeof b!=='object')return;const n=norm(b),r=document.documentElement.style;r.setProperty('--lgs',n.logo+'px');r.setProperty('--hns',n.name+'px')}
 brand=(o=>function(r){const v=o(r);apply();return v})(brand);
-const CSS=`.bd{max-width:620px;margin:0 auto;padding:0 0 40px}
+const CSS=`.bdw{max-width:620px;margin:0 auto;padding:0 0 40px}
 .bd-pv{margin-bottom:14px;border-radius:16px;padding:12px;transition:background .2s}.bd-pv.l{background:#eef4fb}.bd-pv.d{background:#0b1220}
 .bd-ph{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8a98ab;margin-bottom:8px}
 .bd-sg{display:flex;gap:3px;padding:3px;border:1px solid #1c2531;border-radius:10px;background:#10161f}.bd-sg button{height:26px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:#8a98ab;font-size:12px;font-family:inherit;cursor:pointer}.bd-sg button[aria-pressed=true]{background:#14304f;color:#fff}
@@ -3076,12 +3077,12 @@ const CSS=`.bd{max-width:620px;margin:0 auto;padding:0 0 40px}
 .bd-e{display:flex;justify-content:space-between;font-size:11.5px;color:#586579;margin:-3px 42px 0}
 .bd-in{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid #263243;background:#10161f;color:#fff;padding:0 14px;font-size:15px;font-family:inherit}
 .bd-sr{display:flex;align-items:center;gap:8px}.bd-st{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid #263243;background:#10161f;color:#cfd6df;font-size:18px;line-height:1;cursor:pointer;padding:0}
-.bd input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:32px;margin:0;background:transparent;cursor:pointer;--p:50%}
-.bd input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,#7cc4ff var(--p),#1a2330 var(--p))}
-.bd input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#1a2330}
-.bd input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:#7cc4ff}
-.bd input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 5px rgba(124,196,255,.18),0 2px 8px rgba(0,0,0,.5)}
-.bd input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
+.bdw input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:32px;margin:0;background:transparent;cursor:pointer;--p:50%}
+.bdw input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,#7cc4ff var(--p),#1a2330 var(--p))}
+.bdw input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#1a2330}
+.bdw input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:#7cc4ff}
+.bdw input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 5px rgba(124,196,255,.18),0 2px 8px rgba(0,0,0,.5)}
+.bdw input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
 .bd-a{display:flex;gap:10px;margin-top:22px}.bd-a button{flex:1;height:44px;border-radius:12px;font-size:14px;font-family:inherit;border:1px solid #263243;background:#10161f;color:#cfd6df;cursor:pointer}.bd-a .pri{flex:2;background:#1f6fb5;border-color:#1f6fb5;color:#fff;font-weight:600}.bd-a button:disabled{opacity:.4;cursor:default}
 .bd-n{font-size:12.5px;color:#8a8a8a;line-height:1.6;margin-top:14px}`;
 const sl=s=>`<div class="bd-r"><div class="bd-l"><span>${s[1]}</span><output id="bdo-${s[0]}"></output></div><div class="bd-sr"><button type="button" class="bd-st" data-t="${s[0]}" data-d="-1" aria-label="ລົດ">−</button><input type="range" id="bd-${s[0]}" min="${s[2]}" max="${s[3]}" step="1" aria-label="${s[1]}"><button type="button" class="bd-st" data-t="${s[0]}" data-d="1" aria-label="ເພີ່ມ">+</button></div><div class="bd-e"><span>${s[2]} px</span><span>${s[3]} px</span></div></div>`;
@@ -3096,7 +3097,8 @@ function draw(){
  const n=$('#bd-nm');n.style.fontSize=D.name+'px';n.textContent=NV||' ';
  SLD.forEach(s=>paint(s[0]));dirty()}
 views['admin-brand']=()=>{SV=norm(SET.brand);D={...SV};NV=SET.shop_name||'';LF=null;LR=false;LU=SET.logo_url||null;busy=false;setTimeout(draw,0);
- return `<style>${CSS}</style>${aaBc('ຕັ້ງຄ່າເວັບໄຊ &nbsp;/&nbsp; ຂໍ້ມູນພື້ນຖານ')}<div class="bd"><h1 class="tp-h">ຂໍ້ມູນພື້ນຖານ</h1>
+ return `<style>${CSS}</style>${aaBc('ຕັ້ງຄ່າເວັບໄຊ &nbsp;/&nbsp; ຂໍ້ມູນພື້ນຖານ')}<div class="bdw"><h1 class="tp-h">ຂໍ້ມູນພື້ນຖານ</h1>
+<a href="#" data-v="admin-stats" class="bd-b pri" style="margin-bottom:14px;text-decoration:none">ຕັ້ງຄ່າກາດສະຖິຕິ →</a>
 <div class="bd-pv l" id="bd-pv"><div class="bd-ph"><span>ຕົວຢ່າງຫົວເວັບ (ເຫັນຜົນທັນທີ)</span><div class="bd-sg"><button type="button" data-m="l" aria-pressed="true">ສະຫວ່າງ</button><button type="button" data-m="d" aria-pressed="false">ມືດ</button></div></div><div class="bd-hd"><span class="bd-lg" id="bd-lg"></span><b class="bd-nm" id="bd-nm"></b><span class="bd-ic"><i></i><i></i></span></div></div>
 <div class="bd-p"><div class="bd-s">ໂລໂກ້ຮ້ານ</div><div class="bd-row"><span class="bd-th" id="bd-th"></span><div class="bd-bt"><label class="bd-b pri">ເລືອກຮູບໂລໂກ້<input type="file" accept="image/*" id="bd-f" hidden></label><button type="button" class="bd-b" id="bd-del">ລຶບໂລໂກ້</button></div></div>
 ${sl(SLD[0])}
@@ -3109,7 +3111,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id||t.id.indexO
  if(t.id==='bd-ni'){NV=t.value;draw();return}
  if(t.type==='range'){D[t.id.slice(3)]=+t.value;draw()}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='bd-f'&&D&&t.files[0]){pick(t.files[0]);t.value=''}});
-document.addEventListener('click',async e=>{const t=e.target;if(!t.closest||!D||!t.closest('.bd'))return;
+document.addEventListener('click',async e=>{const t=e.target;if(!t.closest||!D||!t.closest('.bdw'))return;
  const sg=t.closest('.bd-sg button');if(sg){$('#bd-pv').className='bd-pv '+sg.dataset.m;document.querySelectorAll('.bd-sg button').forEach(b=>b.setAttribute('aria-pressed',String(b===sg)));return}
  const st=t.closest('.bd-st');if(st){const k=st.dataset.t,s=SLD.find(x=>x[0]===k);D[k]=cl(D[k]+ +st.dataset.d,s[2],s[3],D[k]);draw();return}
  if(t.closest('#bd-del')){LF=null;LR=true;LU=null;draw();return}
@@ -3130,3 +3132,98 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest||!D||
  catch(x){tpToast('ບັນທຶກບໍ່ສຳເລັດ'+(x&&x.message?' ['+x.message+']':''))}
  busy=false;draw()});
 })();
+
+/* ===== การ์ดสถิติ (ห้องแอดมิน > ตั้งค่าเว็บ > ข้อมูลพื้นฐาน > การ์ดสถิติ) =====
+   เก็บใน shop_settings.stats (jsonb) อ่านผ่าน public_stat_cards() → SET.stats · null = การ์ดแบบเดิม */
+(function(){
+const $=s=>document.querySelector(s);
+const SRC={u:['ຜູ້ໃຊ້ງານ','ຄົນ'],s:['ຄັງສິນຄ້າ','ຊິ້ນ'],o:['ຂາຍແລ້ວ','ຄັ້ງ'],p:['ສິນຄ້າທັງໝົດ','ລາຍການ'],c:['ໝວດໝູ່','ໝວດ'],m:['ກຳນົດຕົວເລກເອງ','']};
+const IC={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',bag:'<path d="M6 8h12l1 12H5zM9 8a3 3 0 016 0"/>',star:'<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/>'};
+const INAME={user:'ຄົນ',box:'ກ່ອງ',bag:'ຖົງ',star:'ດາວ'};
+const SL=[['h','ຄວາມສູງກາດ',52,130],['r','ຄວາມມົນ',0,36],['gap','ໄລຍະຫ່າງ',4,24],['box','ຂອບໄອຄອນ',24,72],['gl','ຮູບໄອຄອນ',12,44],['lb','ຊື່ກາດ',10,22],['nm','ຕົວເລກ',14,36]];
+let S,zk='h',tab='z',sel,busy=false,uid=0;
+const card=(src,ic,w)=>({id:'c'+Date.now()+uid++,src,ic,w,name:SRC[src][0],unit:SRC[src][1],fake:src==='m',val:0});
+const def=()=>({z:{h:64,r:18,gap:14,box:40,gl:19,lb:13,nm:20},c:[card('u','user',0),card('s','box',0),card('o','bag',1)]});
+const cl=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+/* กรองค่าจากฐานข้อมูลก่อนนำไปแสดง */
+function norm(x){const d=def();if(!x||!x.z||!Array.isArray(x.c))return d;
+ SL.forEach(([k,,a,b])=>d.z[k]=cl(x.z[k],a,b,d.z[k]));
+ d.c=x.c.slice(0,12).map(c=>({id:'c'+Date.now()+uid++,src:SRC[c.src]?c.src:'u',ic:IC[c.ic]?c.ic:'user',w:c.w?1:0,name:String(c.name||''),unit:String(c.unit||''),fake:!!c.fake,val:cl(c.val,0,1e12,0)}));return d}
+const real=k=>k==='p'?P.length:k==='c'?cats.length:(ST[k]||0);
+const num=c=>c.fake||c.src==='m'?Math.round(cl(c.val,0,1e12,0)):real(c.src);
+const svg=(k,cls)=>`<svg${cls?` class="${cls}"`:''} viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const inner=c=>`${svg(c.ic,'sx-wm')}<span class="sx-ic">${svg(c.ic)}</span><span class="sx-tx"><small class="sx-lb">${esc(c.name)}</small><b class="sx-nm">${tpf(num(c))}<i>${esc(c.unit)}</i></b></span>`;
+const vars=z=>SL.map(([k])=>`--sx-${k}:${z[k]}px`).join(';');
+const st=document.createElement('style');st.textContent=`.sx.sxc{min-height:var(--sx-h);border-radius:var(--sx-r);animation:sxIn .45s cubic-bezier(.2,.9,.3,1.3) backwards;transition:min-height .25s,border-radius .25s}
+.sxc .sx-ic{width:var(--sx-box);height:var(--sx-box);border-radius:calc(var(--sx-box)*.3);transition:width .25s,height .25s}.sxc .sx-ic svg{width:var(--sx-gl);height:var(--sx-gl)}.sxc .sx-lb{font-size:var(--sx-lb)}.sxc .sx-nm{font-size:var(--sx-nm)}
+.sxc:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);transform:translateX(-120%);animation:sxSh 4s infinite;pointer-events:none}
+@keyframes sxIn{from{opacity:0;transform:scale(.8) translateY(12px)}}@keyframes sxSh{40%,100%{transform:translateX(120%)}}
+.sta{max-width:620px;margin:0 auto;padding-bottom:330px}#sta-pv{display:grid;grid-template-columns:1fr 1fr;gap:var(--sx-gap)}.sta .sx{cursor:pointer}.sta .sx.on{box-shadow:0 0 0 2px #2f8bff,0 8px 24px #0071ff55}
+#sta-dock{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:620px;margin:auto;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#0b0f16;border:1px solid #243044;border-radius:24px 24px 0 0;color:#cfd6df;font-size:14px;transition:transform .35s}
+#sta-dock.hide{transform:translateY(calc(100% - 60px - env(safe-area-inset-bottom,0px)))}
+#sta-dock button,#sta-dock input,#sta-dock select{font:inherit;color:#cfd6df;background:#10161f;border:1px solid #263243;border-radius:10px;min-height:38px;padding:0 10px}
+#sta-dock .row{display:flex;gap:6px}#sta-dock .row>*{flex:1;min-width:0}#sta-dock .row>.s{flex:none;width:42px;padding:0}
+#sta-dock .scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}#sta-dock .scroll>*{flex:none;border-radius:99px;white-space:nowrap}
+#sta-dock .on{background:linear-gradient(135deg,#2f8bff,#0053ff);border-color:transparent;color:#fff}
+#sta-panel{min-height:146px;max-height:38vh;overflow-y:auto;display:grid;gap:8px;align-content:start;animation:sxIn .3s}#sta-panel output{font-size:30px;text-align:center;color:#7cc4ff}
+#sta-panel label{display:flex;justify-content:space-between;align-items:center}#sta-panel label input{width:22px;min-height:22px}
+@media(prefers-reduced-motion:reduce){.sxc,.sxc:after,#sta-panel{animation:none!important}}`;
+document.head.appendChild(st);
+window.sxSt=()=>{if(!SET||!SET.stats)return'';const x=norm(SET.stats),v=vars(x.z);
+ return `<style>.stats{gap:${x.z.gap}px}</style>`+x.c.map(c=>`<div class="sx sxc${c.w?' w':''}" style="${v}">${inner(c)}</div>`).join('')};
+const cur=()=>S.c.find(c=>c.id===sel);
+let els={};
+function preview(){const box=$('#sta-pv');if(!box)return;box.style.cssText=vars(S.z);
+ const old={};for(const id in els)old[id]=els[id].getBoundingClientRect();
+ for(const id in els)if(!S.c.some(c=>c.id===id)){els[id].remove();delete els[id]}
+ S.c.forEach(c=>{let e=els[c.id];if(!e){e=els[c.id]=document.createElement('div');e.dataset.id=c.id}
+  e.className='sx sxc'+(c.w?' w':'')+(tab==='c'&&c.id===sel?' on':'');const h=inner(c);if(e._h!==h){e._h=h;e.innerHTML=h}box.appendChild(e)});
+ S.c.forEach(c=>{const a=old[c.id];if(!a)return;const e=els[c.id],n=e.getBoundingClientRect(),x=a.left-n.left,y=a.top-n.top;if(x||y)e.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:350,easing:'ease-out'})})}
+const chip=(on,attr,t)=>`<button type="button" class="${on?'on':''}" ${attr}>${t}</button>`;
+const opts=(o,v,f)=>Object.keys(o).map(k=>`<option value="${k}"${k===v?' selected':''}>${f(o[k])}</option>`).join('');
+function panel(){const p=$('#sta-panel');if(!p)return;
+ document.querySelectorAll('#sta-dock [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ const chips=$('#sta-chips'),left=chips.scrollLeft;
+ chips.innerHTML=tab==='z'?SL.map(([k,l])=>chip(k===zk,`data-z="${k}"`,l)).join(''):S.c.map(c=>chip(c.id===sel,`data-c="${c.id}"`,esc(c.name||'ກາດ'))).join('')+chip(0,'data-add="1"','+ ເພີ່ມກາດ');
+ chips.scrollLeft=left;const c=cur();
+ if(tab==='z'){const [k,l,a,b]=SL.find(x=>x[0]===zk);p.innerHTML=`<output id="sta-out">${S.z[k]} px</output><div class="row"><button type="button" class="s" data-d="-1">−</button><input type="range" id="sta-rng" aria-label="${l}" min="${a}" max="${b}" value="${S.z[k]}"><button type="button" class="s" data-d="1">+</button></div>`}
+ else if(!c)p.innerHTML='<small>ກົດ “+ ເພີ່ມກາດ” ເພື່ອເລີ່ມ</small>';
+ else p.innerHTML=`<div class="row"><input data-k="name" maxlength="30" value="${esc(c.name)}" placeholder="ຊື່ກາດ"><input data-k="unit" maxlength="10" value="${esc(c.unit)}" placeholder="ຫົວໜ່ວຍ" style="flex:.5"></div>
+<div class="row"><select data-k="src">${opts(SRC,c.src,x=>x[0])}</select><select data-k="ic">${opts(INAME,c.ic,x=>'ໄອຄອນ: '+x)}</select></div>
+${c.src==='m'?'':`<label>ໃຊ້ຕົວເລກຈຳລອງ<input type="checkbox" data-k="fake"${c.fake?' checked':''}></label>`}
+${c.fake||c.src==='m'?`<input data-k="val" type="number" inputmode="numeric" min="0" value="${c.val}" placeholder="ພິມຕົວເລກ">`:`<small>ຕົວເລກຈິງ: ${tpf(real(c.src))}</small>`}
+<div class="row"><button type="button" data-a="up">← ຍ້າຍ</button><button type="button" data-a="down">ຍ້າຍ →</button><button type="button" data-a="wide">${c.w?'ເຕັມແຖວ':'ເຄິ່ງແຖວ'}</button><button type="button" class="s" data-a="del" aria-label="ລຶບ">✕</button></div>`;
+ p.style.animation='none';p.offsetWidth;p.style.animation=''}
+const all=()=>{panel();preview()};
+function setZ(v){const [k,,a,b]=SL.find(x=>x[0]===zk);S.z[k]=cl(v,a,b,S.z[k]);$('#sta-rng').value=S.z[k];$('#sta-out').textContent=S.z[k]+' px';preview()}
+function mount(){unmount();if(!$('#sta-pv'))return;const d=document.createElement('div');d.id='sta-dock';
+ d.innerHTML=`<div class="row"><button type="button" data-t="z">ຂະໜາດ</button><button type="button" data-t="c">ກາດ</button><button type="button" class="s" data-hide="1" aria-label="ເຊື່ອງ">⌄</button></div><div class="scroll" id="sta-chips"></div><div id="sta-panel"></div><div class="row" style="margin-top:8px"><button type="button" data-rs="1">ຄືນຄ່າເດີມ</button><button type="button" class="on" data-save="1">ບັນທຶກ</button></div>`;
+ document.body.appendChild(d);els={};all()}
+function unmount(){const d=$('#sta-dock');if(d)d.remove()}
+views['admin-stats']=()=>{S=norm(SET.stats);sel=S.c[0]&&S.c[0].id;tab='z';busy=false;setTimeout(mount);
+ return `${aaBc('<a href="#" data-v="admin-brand">ຂໍ້ມູນພື້ນຖານ</a> &nbsp;/&nbsp; ກາດສະຖິຕິ')}<div class="sta"><h1 class="tp-h">ກາດສະຖິຕິ</h1><div id="sta-pv"></div><p><small>ແຕະກາດເພື່ອແກ້ໄຂ. ລູກຄ້າຈະເຫັນຫຼັງກົດ “ບັນທຶກ”.</small></p></div>`};
+show=(o=>function(v,m){const r=o(v,m);if(CUR!=='admin-stats')unmount();return r})(show);
+document.addEventListener('input',e=>{const t=e.target;if(!S||!t.closest||!t.closest('#sta-dock'))return;if(t.id==='sta-rng')return setZ(+t.value);
+ const k=t.dataset.k,c=cur();if(!k||!c)return;
+ if(k==='fake'){c.fake=t.checked;if(c.fake&&!c.val)c.val=real(c.src);return all()}
+ c[k]=t.value;if(k==='src'){c.name=SRC[c.src][0];c.unit=SRC[c.src][1];c.fake=c.src==='m';return all()}
+ if(k==='name')$(`#sta-chips [data-c="${c.id}"]`).textContent=c.name||'ກາດ';preview()});
+document.addEventListener('click',async e=>{const t=e.target;if(!S||!t.closest)return;
+ const cd=t.closest('#sta-pv .sx');if(cd){sel=cd.dataset.id;tab='c';const d=$('#sta-dock');if(d)d.classList.remove('hide');return all()}
+ const b=t.closest('#sta-dock button');if(!b)return;const d=b.dataset,i=S.c.findIndex(c=>c.id===sel),dock=$('#sta-dock');
+ if(d.t){tab=d.t;dock.classList.remove('hide');all()}
+ else if(d.z){zk=d.z;panel()}
+ else if(d.c){sel=d.c;all()}
+ else if(d.d)setZ(S.z[zk]+ +d.d);
+ else if(d.add){if(S.c.length>=12)return tpToast('ເພີ່ມໄດ້ສູງສຸດ 12 ກາດ');const c=card('p','star',0);S.c.push(c);sel=c.id;all()}
+ else if(d.a&&i>=0){if(d.a==='wide')S.c[i].w=S.c[i].w?0:1;else if(d.a==='del'){S.c.splice(i,1);sel=S.c[0]&&S.c[0].id}else{const j=d.a==='up'?i-1:i+1;if(S.c[j])[S.c[i],S.c[j]]=[S.c[j],S.c[i]]}all()}
+ else if(d.hide)dock.classList.toggle('hide');
+ else if(d.rs){S=def();sel=S.c[0].id;S.reset=true;all()}
+ else if(d.save&&!busy){busy=true;
+  try{const strip=x=>JSON.stringify({z:x.z,c:x.c.map(({id,...c})=>c)}),val=strip(S)===strip(def())?null:JSON.parse(strip(S));
+   const r=await sb.from('shop_settings').update({stats:val,updated_at:new Date().toISOString()}).eq('id',1).select('id');
+   if(r.error||!r.data||!r.data.length)throw r.error||new Error('no_permission');SET.stats=val;okPop('ບັນທຶກແລ້ວ')}
+  catch(x){tpToast('ບັນທຶກບໍ່ສຳເລັດ'+(x&&x.message?' ['+x.message+']':''))}
+  busy=false}});
+})();
+
