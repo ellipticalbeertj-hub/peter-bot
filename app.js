@@ -253,6 +253,7 @@ const r=new FileReader();r.onload=()=>{$('.tp-pv').src=r.result;$('.tp-up').clas
 // หมายเหตุ: การซ่อนเมนู/หน้าด้านล่างเป็นแค่ฝั่งหน้าเว็บ ข้อมูลของแอดมินต้องป้องกันด้วย RLS ฝั่ง Supabase (เช็ก role='admin') เสมอ
 // ============================================================
 const isAdm=()=>!!(USER&&PROF&&PROF.role==='admin'); // ADMIN
+const isRenew=()=>!!(USER&&PROF&&RENEWER&&PROF.role!=='admin'); // RENEW: บัญชีผู้ต่ออายุ (ตาราง public.renewers เช่น Dekmash) — เห็นแค่ห้องต่ออายุ
 // ADMIN: การ์ดเมนูห้องแอดมิน ใช้ดีไซน์เดียวกับปุ่มการ์ดหน้าหลัก (.bt) [บรรทัดบนเล็ก, ชื่อใหญ่, ขนาดตัวอักษร, ไอคอน 60x60] — หน้าปลายทางยังเป็นหน้าเปล่า รอทำทีละหน้า
 const ADM=[
 ['ຈັດການ','ສິນຄ້າ',30,'<path d="M6 18l22-10 22 10v22L28 50 6 40z"/><path d="M6 18l22 10 22-10M28 28v22"/><circle cx="46" cy="46" r="9" fill="#2d231b"/><path d="M41 46h10M46 41v10"/>'],
@@ -577,7 +578,7 @@ document.addEventListener('input',e=>{if(e.target.id==='slq'&&isAdm()){clearTime
 
 // ===== ตั้งค่าร้าน (ตาราง shop_settings / shop_secrets + ฟังก์ชัน public_settings, submit_topup ใน Supabase PXPSHOP) =====
 let SET={shop_name:'PXPSHOP',logo_url:null,banner_url:null,maintenance:false,maint_title:'',maint_msg:'',announce_on:false,announce_text:'',topup_min:10000,topup_max:5000000,topup_qr_url:null};
-const maint=()=>!!(SET.maintenance&&!isAdm());
+const maint=()=>!!(SET.maintenance&&!isAdm()&&!isRenew());
 async function loadSettings(){try{if(sb){const r=await sb.rpc('public_settings');if(r.data)SET={...SET,...r.data}}}catch(_){}
 try{if(sb){const x=await sb.rpc('public_site_extra');if(x.data)SET={...SET,...x.data}}}catch(_){}
 try{if(sb){const q=await sb.rpc('public_brand');if(q.data&&typeof q.data==='object')SET.brand=q.data}}catch(_){}
@@ -648,7 +649,7 @@ const SB_URL='https://gojiyswscudhqmovfcwj.supabase.co',SB_KEY='sb_publishable_-
 const MAIL='@gxroz.app'; // ล็อกอินด้วยชื่อผู้ใช้อย่างเดียว: ระบบแปลงเป็นอีเมลภายในให้อัตโนมัติ (ไม่มีการส่งอีเมลจริง)
 // หน้าที่ต้องเป็นสมาชิกเท่านั้น (ผู้เยี่ยมชมดูหน้าอื่นได้ปกติ)
 const NEED=new Set(['order','deliver','topup','hist','hist-topup','hist-order','hist-log','hist-fav']);
-let USER=null,PROF=null,PEND=null,CUR='home';
+let USER=null,PROF=null,PEND=null,CUR='home',RENEWER=false;
 // --- จำบัญชี: ติ๊ก "จดจำฉันไว้" = เก็บใน localStorage (อยู่ยาว) / ไม่ติ๊ก = sessionStorage (หายเมื่อปิดเบราว์เซอร์)
 function xlg(k){try{return localStorage.getItem(k)}catch(_){return null}}
 function xls(k,v){try{localStorage.setItem(k,v)}catch(_){}}
@@ -666,21 +667,21 @@ if(m.includes('already'))return'ชื่อผู้ใช้นี้ถูก
 if(m.includes('database error'))return'สมัครไม่สำเร็จ ลองชื่อผู้ใช้อื่น';
 if(m.includes('fetch')||m.includes('network'))return'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
 return'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง'+(e&&e.message?' ['+e.message+']':'')};
-async function loadProf(){PROF=null;BAL=0;if(!sb||!USER){try{agReset()}catch(_){}return}
-try{const{data}=await sb.from('profiles').select('username,role,balance,banned_until').eq('id',USER.id).maybeSingle();PROF=data;if(data&&data.balance!=null)BAL=Number(data.balance);if(data&&data.banned_until&&new Date(data.banned_until)>new Date()){PROF=null;BAL=0;USER=null;try{await sb.auth.signOut({scope:'local'})}catch(_){}tpToast('บัญชีนี้ถูกระงับการใช้งาน')}}catch(_){}try{agInfo()}catch(_){}}
+async function loadProf(){PROF=null;BAL=0;RENEWER=false;if(!sb||!USER){try{agReset()}catch(_){}return}
+try{const{data}=await sb.from('profiles').select('username,role,balance,banned_until').eq('id',USER.id).maybeSingle();PROF=data;if(data&&data.balance!=null)BAL=Number(data.balance);if(data&&data.role!=='admin'){try{const rr=await sb.rpc('is_renewer');RENEWER=rr.data===true}catch(_){RENEWER=false}}if(data&&data.banned_until&&new Date(data.banned_until)>new Date()){PROF=null;BAL=0;USER=null;try{await sb.auth.signOut({scope:'local'})}catch(_){}tpToast('บัญชีนี้ถูกระงับการใช้งาน')}}catch(_){}try{agInfo()}catch(_){}}
 // เมนูข้างซ้าย: ผู้เยี่ยมชม = ปุ่มเข้าสู่ระบบ/สมัคร, สมาชิก = ชื่อ + ยอดเงิน + ออกจากระบบ
 function anav(){const dr=$('#dr');if(!dr)return;
 const nm=USER?((PROF&&PROF.username)||(USER.user_metadata&&USER.user_metadata.username)||'?'):'',us=$('#dus'),bl=$('#dbl');
 if(USER){const a=tpf(BAL||0);
-us.innerHTML='<span class="dav"></span><div class="dun"><b></b><small>'+(isAdm()?'แอดมิน':'สมาชิก')+'</small></div>';
+us.innerHTML='<span class="dav"></span><div class="dun"><b></b><small>'+(isAdm()?'แอดมิน':isRenew()?'ผู้ต่ออายุ':'สมาชิก')+'</small></div>';
 us.querySelector('.dav').textContent=nm.charAt(0).toUpperCase();us.querySelector('b').textContent=nm;
 bl.innerHTML='<small>ยอดเงินคงเหลือ</small><div class="dbr"><b class="dba'+(a.length>9?' sm':'')+'">₭'+a+'</b><a href="#" class="dtb" data-v="topup"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>เติมเงิน</a></div>'}
 else{us.innerHTML='<span class="dav g"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span><div class="dun"><b>ผู้เยี่ยมชม</b><small>ยังไม่ได้เข้าสู่ระบบ</small></div>';
 bl.innerHTML='<div class="dgb"><a href="#" class="dtb" data-v="auth" data-m="login">เข้าสู่ระบบ</a><a href="#" class="dtb o" data-v="auth" data-m="register">สมัครสมาชิก</a></div>'}
-$('#dad').hidden=!isAdm();$('#lo').hidden=!USER;
+$('#dad').hidden=!(isAdm()||isRenew());$('#lo').hidden=!USER;
 tr(dr);avr()}
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{USER=s?s.user:null;if(ev==='TOKEN_REFRESHED')return;
-setTimeout(async()=>{await loadProf();anav();if(CUR==='maint'&&!maint())show('home');if((!USER&&NEED.has(CUR))||(/^admin/.test(CUR)&&!isAdm()))show('home');AUTHREADY=true;hashGo()},0)});
+setTimeout(async()=>{await loadProf();anav();if(CUR==='maint'&&!maint())show('home');if((!USER&&NEED.has(CUR))||(/^admin/.test(CUR)&&!isAdm()&&!isRenew())||(CUR==='renew'&&!isRenew()))show('home');AUTHREADY=true;hashGo()},0)});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='af')return;e.preventDefault();
 const er=$('#er'),rg=f.dataset.m==='register',btn=f.querySelector('.sb'),el=f.elements,say=(m,ok)=>{er.className=ok?'er ok':'er';er.textContent=m;tr(er);if(m&&!ok)lgErr()};
 const u=el.u.value.trim(),p=el.p.value,c=rg?el.c.value:'';let m='';
@@ -703,7 +704,7 @@ document.addEventListener('click',async e=>{
 if(e.target.closest('[data-f]')){e.preventDefault();tpToast('ลืมรหัสผ่าน? ติดต่อแอดมินเพื่อรีเซ็ต');show('contact');return}
 if(!e.target.closest('#lo,.lo'))return;e.preventDefault();document.body.classList.remove('open');
 try{if(sb)await sb.auth.signOut({scope:'local'})}catch(_){}
-USER=null;PROF=null;BAL=0;anav();show('home');tpToast('ออกจากระบบแล้ว')});
+USER=null;PROF=null;BAL=0;RENEWER=false;anav();show('home');tpToast('ออกจากระบบแล้ว')});
 
 // ===== แถบหัว: ชิปยอดเงิน (ลงชื่อแล้ว = ₭ยอดเงิน กดไปเติมเงิน / ยังไม่ลงชื่อ = เข้าสู่ระบบ) =====
 const WIC='<svg viewBox="0 0 24 24"><path d="M4.5 7.5V6A2 2 0 016.5 4H18"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M21 12.5h-4a1.8 1.8 0 000 3.6h4"/></svg>';
@@ -3243,4 +3244,82 @@ setInterval(()=>{const cards=document.querySelectorAll('.adx-st');if(!cards.leng
   set(c.querySelector('.adx-sh'),s?`${Math.floor(s/86400)} ມື້ ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`:'ແພັກເກດໝົດອາຍຸແລ້ວ');
   set(c.querySelector('.adx-sd'),s?`ເວລາທີ່ເຫຼືອ · ໝົດອາຍຸ ${when}`:`ປິດການເຕີມເງິນ ແລະ ການຊື້ ຕັ້ງແຕ່ ${when} · ກະລຸນາຕໍ່ອາຍຸ`);
   set(c.querySelector('.adx-pl em'),'WEBSITE STATUS: '+(s?'ACTIVE':'EXPIRED'))})},500);
+})();
+
+// ===== RENEW: ห้องต่ออายุ สำหรับบัญชีผู้ต่ออายุ (เช่น Dekmash) =====
+// เพิ่มตามคำขอเจ้าของร้าน: บัญชีที่อยู่ในตาราง public.renewers กดเมนู "ห้องแอดมิน" แล้วเห็นเฉพาะหน้านี้หน้าเดียว (ไม่มีเมนูแอดมินอื่น)
+// สิทธิ์จริงอยู่ฝั่ง Supabase: rpc renew_status / renew_extend / renew_undo เช็ก is_renewer() หรือ is_exs() ทุกครั้ง
+// บัญชีผู้ต่ออายุเป็น role='user' จึงอ่าน/แก้ข้อมูลแอดมินอื่นไม่ได้ แม้จะพิมพ์เรียกเองก็ตาม
+(function(){
+const q=s=>document.querySelector(s);
+const DAYS=[7,30,60,90,180,365],MAXD=3650,TZ='Asia/Vientiane';
+let ST=null,OFF=0,PICK=30,TM=0,CT=0,BUSY=false;
+const ERR={rent_forbidden:'ไม่มีสิทธิ์ดำเนินการ',bad_duration:'ระยะเวลาไม่ถูกต้อง',nothing_to_undo:'ย้อนกลับไม่ได้ (ไม่มีรายการ หรือวันหมดอายุถูกเปลี่ยนไปแล้ว)'};
+const emsg=x=>{const m=(x&&x.message)||'';for(const k in ERR)if(m.includes(k))return ERR[k];return 'ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง'};
+// toast ของหน้านี้ไม่ผ่านตัวแปลภาษา (หน้านี้เป็นภาษาไทยล้วน)
+function toast(t){let p=q('.tp-toast');if(!p){p=document.createElement('div');p.className='tp-toast';document.body.appendChild(p)}
+ p.setAttribute('data-nt','');p.textContent=t;p.classList.add('on');setTimeout(()=>{p.classList.remove('on');p.removeAttribute('data-nt')},2200)}
+const now=()=>Date.now()+OFF;
+const fdt=v=>v?new Date(v).toLocaleString('en-GB',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).replace(',',''):'-';
+const p2=n=>String(n).padStart(2,'0');
+const exMs=()=>ST&&ST.expires?Date.parse(ST.expires):null;
+function kind(){const ex=exMs();if(ex===null)return'idle';const l=ex-now();return l<=0?'bad':l<3*864e5?'warn':'ok'}
+function cd(){const ex=exMs();if(ex===null)return'—';let l=Math.floor((ex-now())/1e3);if(l<=0)return'หมดอายุแล้ว';
+ const d=Math.floor(l/86400),h=Math.floor(l%86400/3600),m=Math.floor(l%3600/60),s=l%60;return d+' วัน '+p2(h)+':'+p2(m)+':'+p2(s)}
+function days(){const i=q('#rnd');if(i&&i.value!==''){const n=Math.floor(Number(i.value));return n>=1&&n<=MAXD?n:0}return PICK}
+function paintS(){const b=q('#rnS');if(!b)return;const k=kind(),ex=exMs();
+ const lab={idle:'ยังไม่เริ่มนับเวลา',ok:'WEBSITE ACTIVE',warn:'ใกล้หมดอายุ',bad:'WEBSITE EXPIRED'}[k];
+ const hint=k==='bad'?'ร้านปิดการขายและการเติมเงินอยู่ — ต่ออายุเพื่อเปิดใช้งานอีกครั้ง':k==='warn'?'เหลือไม่ถึง 3 วัน ควรต่ออายุก่อนหมดเวลา':k==='idle'?'ยังไม่ได้กำหนดวันหมดอายุ เว็บจะไม่ถูกปิดอัตโนมัติ':'ระบบเปิดขายและเติมเงินตามปกติ';
+ b.dataset.k=k;b.className='rn-st k-'+k;
+ b.innerHTML=`<div class="rn-pl"><i></i><em>${lab}</em></div><div class="rn-sh">${esc(ST&&ST.shop||'')}</div><div class="rn-t" id="rnT">${cd()}</div><div class="rn-d">${ex?'หมดอายุ '+fdt(ex)+' (เวลาลาว)':'—'}</div><div class="rn-hint">${hint}</div>`}
+function paintA(){const b=q('#rnA');if(!b)return;
+ b.innerHTML=`<h2>เลือกระยะเวลาต่ออายุ</h2><div class="rn-ch">${DAYS.map(d=>`<button type="button" class="rn-c${d===PICK?' on':''}" data-rn="pick" data-d="${d}"><b>${d}</b><small>วัน</small></button>`).join('')}</div>
+<label class="rn-lb" for="rnd">หรือกำหนดจำนวนวันเอง (1–${MAXD})</label><input id="rnd" class="ad-in rn-in" type="number" inputmode="numeric" min="1" max="${MAXD}" step="1" placeholder="เช่น 45">
+<div class="rn-pv" id="rnpv"></div><button type="button" class="tp-cta" id="rngo" data-rn="go">ต่ออายุเว็บไซต์</button>
+<small class="rn-note">ถ้าเว็บยังไม่หมดอายุ ระบบจะนับต่อจากวันหมดอายุเดิม · ถ้าหมดอายุแล้ว จะนับจากตอนนี้</small>`;prev()}
+function prev(){const e=q('#rnpv'),g=q('#rngo');if(!e)return;const d=days();
+ document.querySelectorAll('#rnA .rn-c').forEach(x=>x.classList.toggle('on',!(q('#rnd')&&q('#rnd').value!=='')&&+x.dataset.d===PICK));
+ if(!d){e.textContent='ระบุจำนวนวันให้ถูกต้อง (1–'+MAXD+')';e.className='rn-pv err';if(g)g.disabled=true;return}
+ const nx=Math.max(exMs()||0,now())+d*864e5;e.className='rn-pv';e.innerHTML='ต่ออายุ <b>'+d+' วัน</b> → หมดอายุใหม่ <b>'+fdt(nx)+'</b>';if(g)g.disabled=BUSY}
+function lastActive(){const h=(ST&&ST.history)||[];const l=h.find(x=>!x.undone);return l&&exMs()!==null&&Date.parse(l.new_expires)===exMs()?l:null}
+function paintH(){const b=q('#rnH');if(!b)return;const h=(ST&&ST.history)||[],u=lastActive();
+ b.innerHTML=`<div class="rn-hh"><h2>ประวัติการต่ออายุ</h2>${u?'<button type="button" class="rn-un" data-rn="undo">ยกเลิกครั้งล่าสุด</button>':''}</div>`+
+ (h.length?h.map(x=>{const n=Math.round(x.minutes/1440*100)/100;return `<div class="rn-hr${x.undone?' u':''}"><div><b>+${n} วัน</b><small>${fdt(x.created_at)}</small></div><div class="rn-hx"><span>หมดอายุ ${fdt(x.new_expires)}</span>${x.undone?'<em>ยกเลิกแล้ว</em>':''}</div></div>`}).join(''):'<div class="hs-em">ยังไม่มีประวัติการต่ออายุ</div>')}
+function apply(d,full){ST=d;OFF=d&&d.now?Date.parse(d.now)-Date.now():0;paintS();paintH();if(full||!q('#rnA .rn-c'))paintA();else prev()}
+async function load(first){if(!sb)return;
+ try{const r=await sb.rpc('renew_status');if(r.error)throw r.error;apply(r.data,first)}
+ catch(x){if(first){toast(emsg(x));show('home')}}}
+function tick(){if(!q('#rnT')){clearInterval(TM);TM=0;return}
+ if(q('#rnS').dataset.k!==kind())paintS();else q('#rnT').textContent=cd();
+ prev();if(++CT%60===0)load(false)}
+async function go(){if(BUSY)return;const d=days();if(!d){toast('ระบุจำนวนวัน 1–'+MAXD);return}
+ const nx=Math.max(exMs()||0,now())+d*864e5;
+ if(!confirm('ต่ออายุเว็บไซต์ '+d+' วัน\nหมดอายุใหม่: '+fdt(nx)+' (เวลาลาว)\n\nยืนยันหรือไม่?'))return;
+ BUSY=true;const g=q('#rngo');if(g)g.disabled=true;
+ try{const r=await sb.rpc('renew_extend',{p_minutes:d*1440});if(r.error)throw r.error;apply(r.data,false);const i=q('#rnd');if(i)i.value='';toast('ต่ออายุสำเร็จ +'+d+' วัน');try{loadSettings()}catch(_){}}
+ catch(x){toast(emsg(x))}finally{BUSY=false;prev()}}
+async function undo(){if(BUSY)return;const u=lastActive();if(!u)return;
+ if(!confirm('ยกเลิกการต่ออายุครั้งล่าสุด ('+Math.round(u.minutes/1440*100)/100+' วัน)?\nวันหมดอายุจะย้อนกลับเป็นค่าก่อนต่ออายุ\n\nย้อนได้เฉพาะรายการล่าสุดเท่านั้น'))return;
+ BUSY=true;
+ try{const r=await sb.rpc('renew_undo');if(r.error)throw r.error;apply(r.data,false);toast('ย้อนการต่ออายุแล้ว');try{loadSettings()}catch(_){}}
+ catch(x){toast(emsg(x))}finally{BUSY=false;prev()}}
+views.renew=()=>`<div class="rn" data-nt><div class="bc"><a href="#" data-v="home">หน้าหลัก</a> &nbsp;/&nbsp; ต่ออายุเว็บไซต์</div>
+<div class="rn-hd"><h1 class="tp-h">ต่ออายุเว็บไซต์</h1><button type="button" class="rn-rf" data-rn="rf" aria-label="รีเฟรช"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5"/></svg></button></div>
+<div class="rn-st k-idle" id="rnS" data-k="idle"><div class="rn-sk">กำลังโหลด...</div></div>
+<div class="tp-card" id="rnA"></div><div class="tp-card" id="rnH"></div>
+<div class="rn-ft"><button type="button" class="tw-gh" data-v="home">กลับหน้าร้าน</button><button type="button" class="tw-gh rn-out" data-rn="out">ออกจากระบบ</button></div></div>${(setTimeout(()=>{ST=null;PICK=30;BUSY=false;CT=0;clearInterval(TM);TM=setInterval(tick,1000);load(true)}),'')}`;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rn]');if(!t||!isRenew())return;e.preventDefault();
+ const a=t.dataset.rn;
+ if(a==='pick'){PICK=+t.dataset.d;const i=q('#rnd');if(i)i.value='';prev()}
+ else if(a==='go')go();else if(a==='undo')undo();
+ else if(a==='rf'){t.classList.add('spin');load(false).finally(()=>t.classList.remove('spin'))}
+ else if(a==='out'){const l=q('#lo');if(l)l.click()}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='rnd')prev()});
+// ผู้ต่ออายุเปิด "ห้องแอดมิน" (view admin / admin-*) → พาไปหน้าต่ออายุเสมอ · คนอื่นเข้าหน้า renew ไม่ได้
+show=(o=>function(v,m){
+ if(isRenew()&&/^admin/.test(v)){v='renew';m=undefined}
+ if(v==='renew'&&!isRenew()){v='home';m=undefined}
+ const r=o(v,m);
+ if(CUR==='renew'){const b=document.getElementById('rentbn');if(b)b.remove()}
+ return r})(show);
 })();
