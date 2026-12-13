@@ -3227,3 +3227,20 @@ document.addEventListener('click',async e=>{const t=e.target;if(!S||!t.closest)r
   busy=false}});
 })();
 
+
+/* ===== นับถอยหลังสดบนการ์ดสถานะเว็บ (อ่านอย่างเดียว) ===== */
+(function(){
+let exp=null,at=0,busy=false;
+async function load(){if(busy||!sb||Date.now()-at<30000)return;busy=true;
+ try{const q=await sb.from('shop_secrets').select('rent_expires_at').eq('id',1).maybeSingle();
+  if(!q.error&&q.data){exp=q.data.rent_expires_at?Date.parse(q.data.rent_expires_at):null;at=Date.now()}}catch(_){}
+ busy=false}
+const set=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t};
+setInterval(()=>{const cards=document.querySelectorAll('.adx-st');if(!cards.length)return;load();if(!exp)return;
+ const s=Math.max(0,Math.floor((exp-Date.now())/1000)),p=n=>String(n).padStart(2,'0');
+ const d=new Date(exp),when=`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+ cards.forEach(c=>{
+  set(c.querySelector('.adx-sh'),s?`${Math.floor(s/86400)} ມື້ ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`:'ແພັກເກດໝົດອາຍຸແລ້ວ');
+  set(c.querySelector('.adx-sd'),s?`ເວລາທີ່ເຫຼືອ · ໝົດອາຍຸ ${when}`:`ປິດການເຕີມເງິນ ແລະ ການຊື້ ຕັ້ງແຕ່ ${when} · ກະລຸນາຕໍ່ອາຍຸ`);
+  set(c.querySelector('.adx-pl em'),'WEBSITE STATUS: '+(s?'ACTIVE':'EXPIRED'))})},500);
+})();
