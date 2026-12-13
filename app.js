@@ -580,6 +580,7 @@ let SET={shop_name:'PXPSHOP',logo_url:null,banner_url:null,maintenance:false,mai
 const maint=()=>!!(SET.maintenance&&!isAdm());
 async function loadSettings(){try{if(sb){const r=await sb.rpc('public_settings');if(r.data)SET={...SET,...r.data}}}catch(_){}
 try{if(sb){const x=await sb.rpc('public_site_extra');if(x.data)SET={...SET,...x.data}}}catch(_){}
+try{if(sb){const q=await sb.rpc('public_brand');if(q.data&&typeof q.data==='object')SET.brand=q.data}}catch(_){}
 try{if(sb){const q=await sb.from('payment_qrs').select('id,bank,image_url,account_no,account_name').order('created_at');if(!q.error&&Array.isArray(q.data))PQL=q.data}}catch(_){}
 ctsSync();TPMIN=SET.topup_min;TPMAX=SET.topup_max;TPQR=SET.topup_qr_url||'';brand(document)}
 function brand(r){const n=SET.shop_name||'PXPSHOP';document.title=n;document.querySelectorAll('.dh b,.hd .hn').forEach(e=>{e.textContent=n});const w=document.createTreeWalker(r===document?document.body:r,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode())if(x.nodeValue.includes('PXPSHOP'))x.nodeValue=x.nodeValue.split('PXPSHOP').join(n);
@@ -610,7 +611,6 @@ views['admin-set']=()=>{SS={f:null,q:null,wh:'',ok:false,ci:[]};const S=SET,sw=(
 return `<div><div class="bc"><a href="#" data-v="home">หน้าหลัก</a> &nbsp;/&nbsp; <a href="#" data-v="admin">ห้องแอดมิน</a> &nbsp;/&nbsp; ตั้งค่าร้าน</div><h1 class="tp-h">ตั้งค่าร้าน</h1>
 <div class="tp-card"><div class="ad-sr"><div><h2>เปิดเว็บให้ลูกค้า</h2><small id="stms">${S.maintenance?'ตอนนี้ปิดปรับปรุง: เฉพาะแอดมินเข้าได้':'ตอนนี้เว็บเปิดปกติ'}</small></div>${sw('stmt',!S.maintenance)}</div></div>
 <div class="tp-card"><h2>ข้อความหน้าปิดปรับปรุง (ภาษาลาว)</h2><input class="ad-in" id="stmti" maxlength="60" style="padding-right:14px" value="${esc(S.maint_title)}"><textarea class="ad-ta" id="stmm" maxlength="300" style="margin-top:10px">${esc(S.maint_msg)}</textarea></div>
-<div class="tp-card"><h2>โลโก้ร้าน</h2><label class="tp-up ad-up${S.logo_url?' has':''}"><input class="st-fi" type="file" accept="image/*" hidden><img class="tp-pv" alt=""${S.logo_url?` src="${esc(S.logo_url)}"`:''}><span class="tp-t"><span>แตะเพื่อเลือกโลโก้</span></span></label></div>
 <div class="tp-card"><h2>รูปแบนเนอร์หน้าแรก</h2><label class="tp-up ad-up bn${S.banner_url?' has':''}"><input class="st-bn" type="file" accept="image/*" hidden><img class="tp-pv" alt=""${S.banner_url?` src="${esc(S.banner_url)}"`:''}><span class="tp-t"><span>แตะเพื่อเลือกรูปแบนเนอร์</span></span></label><small style="display:block;margin-top:8px;opacity:.7">ระบบจะแสดงรูปตามสัดส่วนจริง พอดีกรอบเปะๆ ไม่ครอป (แนะนำรูปแนวนอน)</small><button class="aa-btn full" type="button" id="stbr" style="margin-top:10px">ลบรูปแบนเนอร์</button></div>
 <div class="tp-card"><h2>รูป QR โอนเงิน (แสดงในหน้าเติมเงิน)</h2><label class="tp-up ad-up sq${S.topup_qr_url?' has':''}"><input class="st-qr" type="file" accept="image/*" hidden><img class="tp-pv" alt=""${S.topup_qr_url?` src="${esc(S.topup_qr_url)}"`:''}><span class="tp-t"><span>แตะเพื่อเลือกรูป QR</span></span></label></div>
 <div class="tp-card"><h2>ชื่อร้าน</h2><input class="ad-in" id="stn" maxlength="40" style="padding-right:14px" value="${esc(S.shop_name)}"></div>
@@ -1036,6 +1036,7 @@ const SIC={
  mon:MI('<rect x="2.500" y="3.500" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16.500v3.500M7.500 20.500h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')
 };
 SIC.snow=MI('<path d="M12 2v20M4.200 7l15.600 10M19.800 7L4.200 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.500 3.800L12 6.300l2.500-2.500M9.500 20.200L12 17.700l2.500 2.500M3.500 10.200l3.400.8-.9 3.400M20.500 13.800l-3.400-.8.900-3.400M3.500 13.800l3.400-.8-.9-3.400M20.500 10.200l-3.400.8.900 3.400" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/>');
+SIC.brand=MI('<rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4 17l5-4 4 3 3-2 4 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>');
 SIC.cog=MI('<circle cx="12" cy="12" r="3.200" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>');
 SIC.pal=MI('<path d="M12 3a9 9 0 000 18c1.100 0 1.800-.9 1.500-1.900-.3-1 .3-2.100 1.400-2.100H17a4 4 0 004-4c0-5-4-10-9-10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.500" cy="11" r="1.300" fill="currentColor"/><circle cx="10.500" cy="7" r="1.300" fill="currentColor"/><circle cx="15" cy="7" r="1.300" fill="currentColor"/>');
 MIC.cog=SIC.cog;
@@ -1046,7 +1047,7 @@ const MENU=[
  ['g-mem','ສະມາຊິກ & ລາຍການ',MIC.users,[['admin-acc','ຈັດການສະມາຊິກ',SIC.ucog],['admin-agent','ຕົວແທນຈຳໜ່າຍ',SIC.hand]]],
  ['g-pay','ລະບົບຊຳລະເງິນ',MIC.wallet,[['admin-topup','ຈັດການເຕີມເງິນ',SIC.wallet],['admin-qr','QR ຊຳລະເງິນ',SIC.qr]]],
  ['g-api','ເຊື່ອມຕໍ່ API',MIC.plug,[['admin-webhook','Webhook Discord',SIC.disc]]],
- ['g-set','ຕັ້ງຄ່າເວັບໄຊ',MIC.cog,[['admin-color','ປັບສີເວັບ',SIC.pal],['admin-snow','ເອັບເຟັກຫິມະ',SIC.snow]]]
+ ['g-set','ຕັ້ງຄ່າເວັບໄຊ',MIC.cog,[['admin-color','ປັບສີເວັບ',SIC.pal],['admin-brand','ຂໍ້ມູນພື້ນຖານ',SIC.brand],['admin-snow','ເອັບເຟັກຫິມະ',SIC.snow]]]
 ];
 const ACT={'admin-cat':'admin-prod','admin-sales':'admin-acc','admin-add':'admin-prod','admin-edit':'admin-prod','admin-stock':'admin-prod','admin-catf':'admin-cat','admin-accu':'admin-acc','admin-acclog':'admin-acc','admin-agu':'admin-agent','admin-agp':'admin-agent','admin-agkey':'admin-agent','admin-review':'admin-topup'};
 const $=s=>document.querySelector(s);
@@ -3044,4 +3045,88 @@ document.addEventListener('click',async e=>{const t=e.target;if(!D||!t.closest||
    SET.colors=val?JSON.parse(JSON.stringify(val)):null;SV=JSON.parse(JSON.stringify(D));okPop('ບັນທຶກແລ້ວ')}
   catch(x){const m=x&&x.message||'';tpToast('ບັນທຶກບໍ່ສຳເລັດ'+(/colors|column/i.test(m)?' — ຍັງບໍ່ໄດ້ເພີ່ມຄໍລຳ colors':''))}
   busy=false;paint()}});
+})();
+
+/* ===== ข้อมูลพื้นฐาน: โลโก้ + ชื่อร้าน (ห้องแอดมิน > ຕັ້ງຄ່າເວັບໄຊ > ຂໍ້ມູນພື້ນຖານ) =====
+   ค่าขนาดเก็บใน shop_settings.brand (jsonb) {logo:20-46, name:11-22} ส่งมากับ public_brand() → SET.brand
+   ชื่อร้าน/โลโก้ใช้คอลัมน์เดิม shop_name, logo_url · ไม่ตั้งค่า = ขนาดเดิมของเว็บ (โลโก้ 30px, ชื่อ 15px) */
+(function(){
+const $=s=>document.querySelector(s);
+const DEF={logo:30,name:15};
+const cl=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):d};
+const norm=c=>({logo:cl(c&&c.logo,20,46,DEF.logo),name:cl(c&&c.name,11,22,DEF.name)});
+const SLD=[['logo','ຂະໜາດໂລໂກ້',20,46],['name','ຂະໜາດຊື່ຮ້ານ',11,22]];
+let D=null,SV=null,NV='',LF=null,LR=false,LU=null,busy=false;
+function apply(){const b=SET&&SET.brand;if(!b||typeof b!=='object')return;const n=norm(b),r=document.documentElement.style;r.setProperty('--lgs',n.logo+'px');r.setProperty('--hns',n.name+'px')}
+brand=(o=>function(r){const v=o(r);apply();return v})(brand);
+const CSS=`.bd{max-width:620px;margin:0 auto;padding:0 0 40px}
+.bd-pv{margin-bottom:14px;border-radius:16px;padding:12px;transition:background .2s}.bd-pv.l{background:#eef4fb}.bd-pv.d{background:#0b1220}
+.bd-ph{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8a98ab;margin-bottom:8px}
+.bd-sg{display:flex;gap:3px;padding:3px;border:1px solid #1c2531;border-radius:10px;background:#10161f}.bd-sg button{height:26px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:#8a98ab;font-size:12px;font-family:inherit;cursor:pointer}.bd-sg button[aria-pressed=true]{background:#14304f;color:#fff}
+.bd-hd{height:64px;border-radius:32px;background:#fff;border:1px solid #c4d8ff;display:flex;align-items:center;gap:10px;padding:0 14px;overflow:hidden}
+.bd-lg{flex:none;border-radius:9px;background:#0053FF;color:#fff;display:grid;place-items:center;font-weight:700;overflow:hidden;transition:width .1s,height .1s}.bd-lg img{width:100%;height:100%;object-fit:contain}
+.bd-nm{flex:1;min-width:0;color:#0a2a8a;font-weight:600;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-pv.d .bd-hd{background:#111a2b;border-color:#243452}.bd-pv.d .bd-nm{color:#eaf1ff}.bd-ic{flex:none;display:flex}.bd-ic i{width:30px;height:30px;border-radius:10px;background:#e0ebff;margin-left:6px}
+.bd-p{background:#050505;border:1px solid #1b1b1b;border-radius:18px;padding:6px 18px 20px}
+.bd-s{font-size:12.5px;letter-spacing:.05em;color:#8a8a8a;font-weight:600;margin:20px 0 10px}
+.bd-row{display:flex;align-items:center;gap:14px}.bd-th{width:64px;height:64px;border-radius:14px;background:#0053FF;color:#fff;display:grid;place-items:center;font-weight:700;font-size:26px;overflow:hidden;flex:none}.bd-th img{width:100%;height:100%;object-fit:contain}
+.bd-bt{flex:1;display:flex;flex-direction:column;gap:8px}
+.bd-b{height:40px;border-radius:12px;border:1px solid #263243;background:#10161f;color:#cfd6df;font-size:14px;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}.bd-b.pri{background:#1f6fb5;border-color:#1f6fb5;color:#fff}
+.bd-r{margin-top:14px}.bd-l{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;color:#cfd6df}.bd-l output{font-variant-numeric:tabular-nums;color:#7cc4ff;font-weight:600}
+.bd-e{display:flex;justify-content:space-between;font-size:11.5px;color:#586579;margin:-3px 42px 0}
+.bd-in{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid #263243;background:#10161f;color:#fff;padding:0 14px;font-size:15px;font-family:inherit}
+.bd-sr{display:flex;align-items:center;gap:8px}.bd-st{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid #263243;background:#10161f;color:#cfd6df;font-size:18px;line-height:1;cursor:pointer;padding:0}
+.bd input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:32px;margin:0;background:transparent;cursor:pointer;--p:50%}
+.bd input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,#7cc4ff var(--p),#1a2330 var(--p))}
+.bd input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#1a2330}
+.bd input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:#7cc4ff}
+.bd input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 5px rgba(124,196,255,.18),0 2px 8px rgba(0,0,0,.5)}
+.bd input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
+.bd-a{display:flex;gap:10px;margin-top:22px}.bd-a button{flex:1;height:44px;border-radius:12px;font-size:14px;font-family:inherit;border:1px solid #263243;background:#10161f;color:#cfd6df;cursor:pointer}.bd-a .pri{flex:2;background:#1f6fb5;border-color:#1f6fb5;color:#fff;font-weight:600}.bd-a button:disabled{opacity:.4;cursor:default}
+.bd-n{font-size:12.5px;color:#8a8a8a;line-height:1.6;margin-top:14px}`;
+const sl=s=>`<div class="bd-r"><div class="bd-l"><span>${s[1]}</span><output id="bdo-${s[0]}"></output></div><div class="bd-sr"><button type="button" class="bd-st" data-t="${s[0]}" data-d="-1" aria-label="ລົດ">−</button><input type="range" id="bd-${s[0]}" min="${s[2]}" max="${s[3]}" step="1" aria-label="${s[1]}"><button type="button" class="bd-st" data-t="${s[0]}" data-d="1" aria-label="ເພີ່ມ">+</button></div><div class="bd-e"><span>${s[2]} px</span><span>${s[3]} px</span></div></div>`;
+const ltr=()=>esc((NV.trim().charAt(0)||'D').toUpperCase());
+function paint(id){const i=$('#bd-'+id);if(!i)return;i.value=D[id];i.style.setProperty('--p',((D[id]-i.min)/(i.max-i.min)*100)+'%');const o=$('#bdo-'+id);if(o)o.textContent=D[id]+' px'}
+function dirty(){const b=$('#bd-save');if(!b)return;const ch=JSON.stringify(D)!==JSON.stringify(SV)||NV.trim()!==(SET.shop_name||'')||!!LF||LR;b.disabled=busy||!ch}
+function draw(){
+ const lg=$('#bd-lg');if(!lg)return;
+ lg.style.width=lg.style.height=D.logo+'px';lg.style.fontSize=Math.round(D.logo*.45)+'px';
+ lg.innerHTML=LU?`<img alt="" src="${esc(LU)}">`:ltr();
+ $('#bd-th').innerHTML=LU?`<img alt="" src="${esc(LU)}">`:ltr();
+ const n=$('#bd-nm');n.style.fontSize=D.name+'px';n.textContent=NV||' ';
+ SLD.forEach(s=>paint(s[0]));dirty()}
+views['admin-brand']=()=>{SV=norm(SET.brand);D={...SV};NV=SET.shop_name||'';LF=null;LR=false;LU=SET.logo_url||null;busy=false;setTimeout(draw,0);
+ return `<style>${CSS}</style>${aaBc('ຕັ້ງຄ່າເວັບໄຊ &nbsp;/&nbsp; ຂໍ້ມູນພື້ນຖານ')}<div class="bd"><h1 class="tp-h">ຂໍ້ມູນພື້ນຖານ</h1>
+<div class="bd-pv l" id="bd-pv"><div class="bd-ph"><span>ຕົວຢ່າງຫົວເວັບ (ເຫັນຜົນທັນທີ)</span><div class="bd-sg"><button type="button" data-m="l" aria-pressed="true">ສະຫວ່າງ</button><button type="button" data-m="d" aria-pressed="false">ມືດ</button></div></div><div class="bd-hd"><span class="bd-lg" id="bd-lg"></span><b class="bd-nm" id="bd-nm"></b><span class="bd-ic"><i></i><i></i></span></div></div>
+<div class="bd-p"><div class="bd-s">ໂລໂກ້ຮ້ານ</div><div class="bd-row"><span class="bd-th" id="bd-th"></span><div class="bd-bt"><label class="bd-b pri">ເລືອກຮູບໂລໂກ້<input type="file" accept="image/*" id="bd-f" hidden></label><button type="button" class="bd-b" id="bd-del">ລຶບໂລໂກ້</button></div></div>
+${sl(SLD[0])}
+<div class="bd-s">ຊື່ຮ້ານ</div><input class="bd-in" id="bd-ni" maxlength="30" autocomplete="off" value="${esc(NV)}" aria-label="ຊື່ຮ້ານ">
+${sl(SLD[1])}
+<div class="bd-a"><button type="button" id="bd-rs">ຄືນຄ່າເລີ່ມຕົ້ນ</button><button type="button" class="pri" id="bd-save" disabled>ບັນທຶກ</button></div>
+<p class="bd-n">ຕົວຢ່າງດ້ານເທິງສະແດງຜົນທັນທີ ແຕ່ລູກຄ້າຈະເຫັນຫຼັງກົດ "ບັນທຶກ" ເທົ່ານັ້ນ. ແຖບຫົວເວັບສູງ 56px ຈຶ່ງປັບໂລໂກ້ໄດ້ສູງສຸດ 46px.</p></div></div>`};
+function pick(f){const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);if(!b)return tpToast('ໄຟລ໌ຮູບບໍ່ຖືກຕ້ອງ');LF=b;LR=false;LU=URL.createObjectURL(b);draw()},'image/png')};im.onerror=()=>tpToast('ໄຟລ໌ຮູບບໍ່ຖືກຕ້ອງ');im.src=u}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id||t.id.indexOf('bd-')!==0||!D)return;
+ if(t.id==='bd-ni'){NV=t.value;draw();return}
+ if(t.type==='range'){D[t.id.slice(3)]=+t.value;draw()}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='bd-f'&&D&&t.files[0]){pick(t.files[0]);t.value=''}});
+document.addEventListener('click',async e=>{const t=e.target;if(!t.closest||!D||!t.closest('.bd'))return;
+ const sg=t.closest('.bd-sg button');if(sg){$('#bd-pv').className='bd-pv '+sg.dataset.m;document.querySelectorAll('.bd-sg button').forEach(b=>b.setAttribute('aria-pressed',String(b===sg)));return}
+ const st=t.closest('.bd-st');if(st){const k=st.dataset.t,s=SLD.find(x=>x[0]===k);D[k]=cl(D[k]+ +st.dataset.d,s[2],s[3],D[k]);draw();return}
+ if(t.closest('#bd-del')){LF=null;LR=true;LU=null;draw();return}
+ if(t.closest('#bd-rs')){D={...DEF};draw();return}
+ if(!t.closest('#bd-save')||busy)return;
+ const nm=NV.trim();if(!nm)return tpToast('ກະລຸນາໃສ່ຊື່ຮ້ານ');
+ busy=true;dirty();
+ try{let lg=SET.logo_url||null;
+  if(LF){const p='logo_'+Date.now()+'.png',u=await sb.storage.from('product-images').upload(p,LF,{contentType:'image/png'});if(u.error)throw u.error;lg=sb.storage.from('product-images').getPublicUrl(p).data.publicUrl}
+  else if(LR)lg=null;
+  const base={shop_name:nm,logo_url:lg,updated_at:new Date().toISOString()};
+  let r=await sb.from('shop_settings').update({...base,brand:D}).eq('id',1).select('id'),noCol=false;
+  if(r.error&&/brand|column/i.test(r.error.message||'')){noCol=true;r=await sb.from('shop_settings').update(base).eq('id',1).select('id')}
+  if(r.error||!r.data||!r.data.length)throw r.error||new Error('no_permission');
+  SET.shop_name=nm;SET.logo_url=lg;if(!noCol){SET.brand={...D};SV={...D}}
+  LF=null;LR=false;LU=lg;brand(document);
+  if(noCol)tpToast('ບັນທຶກຊື່/ໂລໂກ້ແລ້ວ — ຍັງບໍ່ໄດ້ເພີ່ມຄໍລຳ brand ສຳລັບຂະໜາດ');else okPop('ບັນທຶກແລ້ວ')}
+ catch(x){tpToast('ບັນທຶກບໍ່ສຳເລັດ'+(x&&x.message?' ['+x.message+']':''))}
+ busy=false;draw()});
 })();
