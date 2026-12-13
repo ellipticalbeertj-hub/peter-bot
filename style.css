@@ -677,8 +677,8 @@ html[data-theme=dark] .ok-card{background:var(--surface)}
 .adm-on .tt-c{content-visibility:auto;contain-intrinsic-size:auto 150px}
 html{-webkit-overflow-scrolling:touch}
 
-.hero.has-bn{background:transparent}.hero img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:inherit}
-.ad-up.bn{height:auto;aspect-ratio:3.94}
+.hero.has-bn{background:transparent;aspect-ratio:auto;height:auto;overflow:hidden}.hero img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:inherit}.hero.has-bn img{height:auto;object-fit:contain}
+.ad-up.bn{height:auto;min-height:90px}.ad-up.bn .tp-pv{position:static;width:100%;height:auto;object-fit:contain;display:block}
 
 /* ===== รอบปรับดีไซน์: เรียบ นิ่ง ไม่เรืองแสง ===== */
 /* แถบบน */
