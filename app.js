@@ -1042,13 +1042,17 @@ const SIC={
  disc:MI('<path d="M5.200 5.800C6.800 4.900 8.400 4.300 10 4l.5 1c.5-.1 1-.1 1.500-.1s1 0 1.500.1l.5-1c1.600.3 3.200.9 4.800 1.800 1.700 2.700 2.500 5.700 2.200 9-1.500 1.100-3.100 1.800-4.600 2.300l-1-1.700c.5-.2 1-.4 1.400-.7l-.3-.2c-2.800 1.300-5.800 1.300-8.600 0l-.3.200c.4.300.9.500 1.400.7l-1 1.700c-1.500-.5-3.100-1.200-4.600-2.300-.3-3.300.5-6.300 2.200-9z" fill="currentColor"/><ellipse cx="8.800" cy="12.300" rx="1.500" ry="1.700" fill="#050505"/><ellipse cx="15.200" cy="12.300" rx="1.500" ry="1.700" fill="#050505"/>'),
  mon:MI('<rect x="2.500" y="3.500" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16.500v3.500M7.500 20.500h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')
 };
+SIC.snow=MI('<path d="M12 2v20M4.200 7l15.600 10M19.800 7L4.200 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.500 3.800L12 6.300l2.500-2.500M9.500 20.200L12 17.700l2.500 2.500M3.500 10.200l3.400.8-.9 3.400M20.500 13.800l-3.400-.8.900-3.400M3.500 13.800l3.400-.8-.9-3.400M20.500 10.200l-3.400.8.900 3.400" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/>');
+SIC.cog=MI('<circle cx="12" cy="12" r="3.200" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>');
+MIC.cog=SIC.cog;
 const MENU=[
  ['web','ໜ້າເວັບ',MIC.web,'home','web'],
  ['admin','Dashboard',MIC.dash,'admin'],
  ['g-prod','ສິນຄ້າ & ໝວດໝູ່',MIC.box,[['admin-prod','ຈັດການສິນຄ້າ & ໝວດໝູ່',SIC.box],['admin-coupon','ຄູປອງ & ໂຄ້ດຟຣີ',SIC.ticket],['admin-flash','Flash Sale',SIC.bolt],['admin-game','ມິນິເກມ',SIC.pad]]],
  ['g-mem','ສະມາຊິກ & ລາຍການ',MIC.users,[['admin-acc','ຈັດການສະມາຊິກ',SIC.ucog],['admin-agent','ຕົວແທນຈຳໜ່າຍ',SIC.hand]]],
  ['g-pay','ລະບົບຊຳລະເງິນ',MIC.wallet,[['admin-topup','ຈັດການເຕີມເງິນ',SIC.wallet],['admin-qr','QR ຊຳລະເງິນ',SIC.qr]]],
- ['g-api','ເຊື່ອມຕໍ່ API',MIC.plug,[['admin-webhook','Webhook Discord',SIC.disc]]]
+ ['g-api','ເຊື່ອມຕໍ່ API',MIC.plug,[['admin-webhook','Webhook Discord',SIC.disc]]],
+ ['g-set','ຕັ້ງຄ່າເວັບໄຊ',MIC.cog,[['admin-set','ຂໍ້ມູນພື້ນຖານ',SIC.cog],['admin-snow','ເອັບເຟັກຫິມະ',SIC.snow]]]
 ];
 const ACT={'admin-cat':'admin-prod','admin-sales':'admin-acc','admin-add':'admin-prod','admin-edit':'admin-prod','admin-stock':'admin-prod','admin-catf':'admin-cat','admin-accu':'admin-acc','admin-acclog':'admin-acc','admin-agu':'admin-agent','admin-agp':'admin-agent','admin-agkey':'admin-agent','admin-review':'admin-topup'};
 const $=s=>document.querySelector(s);
@@ -2974,4 +2978,124 @@ show=(o=>function(v,m){const r=o(v,m);
  if(CUR==='admin')sync();
  else if(!/^admin/.test(CUR)&&SET&&SET.rent_expired&&CUR!=='auth'&&app&&!app.querySelector('#rentbn'))app.insertAdjacentHTML('afterbegin','<div id="rentbn" data-nt style="margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#7f1d1d;color:#fff;font-size:14px;line-height:1.5">⚠️ ຮ້ານປິດການຂາຍ ແລະ ການເຕີມເງິນຊົ່ວຄາວ ກະລຸນາຕິດຕໍ່ແອດມິນ</div>');
  return r})(show);
+})();
+
+/* ===== เอฟเฟกต์หิมะตก (ตั้งค่าได้ที่ ห้องแอดมิน > ຕັ້ງຄ່າເວັບໄຊ > ເອັບເຟັກຫິມະ) =====
+   ค่าเก็บใน shop_settings.snow (jsonb) ส่งมากับ public_site_extra() → SET.snow · ปิดไว้เป็นค่าเริ่มต้น
+   {on,style:'dot|flake|crystal|mix',count,speed,wind,min,max,op} — ผู้ใช้ที่เปิด "ลดการเคลื่อนไหว" ในเครื่องจะไม่เห็นหิมะ */
+(function(){
+const $=s=>document.querySelector(s);
+const DEF={on:false,style:'mix',count:60,speed:1,wind:0,min:3,max:18,op:80};
+const norm=c=>{const o={...DEF,...(c&&typeof c==='object'?c:{})},n=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+ o.on=!!o.on;o.style=['dot','flake','crystal','mix'].includes(o.style)?o.style:'mix';o.count=Math.round(n(o.count,1,300,60));o.speed=n(o.speed,.2,4,1);o.wind=n(o.wind,-100,100,0);
+ o.min=Math.round(n(o.min,2,24,3));o.max=Math.round(n(o.max,6,48,18));if(o.max<=o.min)o.max=Math.min(48,o.min+1);o.op=Math.round(n(o.op,10,100,80));return o};
+
+/* ---------- เครื่องยนต์หิมะ ---------- */
+let CFG=norm(null),cv=null,ctx=null,W=0,H=0,DPR=1,flakes=[],SPR={},sprTheme='',raf=0,last=0;
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)');
+const lightTheme=()=>document.documentElement.dataset.theme==='light';
+function sprite(kind,rgb){
+ const SP=96,c=document.createElement('canvas');c.width=c.height=SP;const g=c.getContext('2d'),m=SP/2,col=rgb.join(',');
+ if(kind==='dot'){const r=g.createRadialGradient(m,m,0,m,m,m);r.addColorStop(0,`rgba(${col},.95)`);r.addColorStop(.35,`rgba(${col},.6)`);r.addColorStop(1,`rgba(${col},0)`);g.fillStyle=r;g.fillRect(0,0,SP,SP)}
+ else if(kind==='flake'){g.translate(m,m);g.strokeStyle=`rgba(${col},.92)`;g.lineCap='round';g.lineWidth=3.6;g.shadowColor=`rgba(${col},.8)`;g.shadowBlur=7;
+  for(let i=0;i<6;i++){g.save();g.rotate(i*Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-37);[[-17,10],[-27,7]].forEach(b=>{g.moveTo(0,b[0]);g.lineTo(-b[1]*.9,b[0]-b[1]);g.moveTo(0,b[0]);g.lineTo(b[1]*.9,b[0]-b[1])});g.stroke();g.restore()}}
+ else{const q=g.createRadialGradient(m,m,0,m,m,m-2);q.addColorStop(0,`rgba(${col},.04)`);q.addColorStop(.62,`rgba(${col},.12)`);q.addColorStop(.9,`rgba(${col},.8)`);q.addColorStop(1,`rgba(${col},0)`);
+  g.fillStyle=q;g.beginPath();g.arc(m,m,m-1,0,6.2832);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(m,m,m*.62,Math.PI*1.12,Math.PI*1.45);g.stroke()}
+ return c}
+function sprites(){const lt=lightTheme(),k=lt?'l':'d';if(sprTheme===k)return;sprTheme=k;const rgb=lt?[96,152,224]:[255,255,255];SPR={dot:sprite('dot',rgb),flake:sprite('flake',rgb),crystal:sprite('crystal',rgb)}}
+function size(){if(!cv)return;DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const mk=top=>({x:rnd(0,W),y:top?rnd(-40,-8):rnd(0,H),r:Math.pow(Math.random(),2.2),ph:rnd(0,6.28),sw:rnd(.4,1.2),rot:rnd(0,6.28),vr:rnd(-.8,.8),k:Math.random()});
+function kind(f,s){if(CFG.style==='mix'){const t=f.k<.5?'dot':(f.k<.78?'flake':'crystal');return t==='flake'&&s<8?'dot':t}return CFG.style==='flake'&&s<8?'dot':CFG.style}
+function frame(t){
+ raf=requestAnimationFrame(frame);const dt=Math.min((t-last)/1000||0,.05);last=t;
+ sprites();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+ const mn=Math.min(CFG.min,CFG.max-1),mx=CFG.max,time=t/1000;
+ for(const f of flakes){const z=f.r,s=mn+(mx-mn)*z;
+  f.y+=(26+z*85)*CFG.speed*dt;f.x+=((CFG.wind/100)*(30+z*70)+Math.sin(time*f.sw+f.ph)*(8+z*10))*dt;f.rot+=f.vr*dt;
+  if(f.y>H+s){f.y=-s*1.5;f.x=rnd(0,W)}if(f.x>W+s)f.x=-s;else if(f.x<-s)f.x=W+s;
+  const sp=SPR[kind(f,s)];if(!sp)continue;ctx.globalAlpha=(CFG.op/100)*(.45+.55*z);ctx.save();ctx.translate(f.x,f.y);
+  if(sp===SPR.flake||sp===SPR.crystal)ctx.rotate(f.rot);ctx.drawImage(sp,-s/2,-s/2,s,s);ctx.restore()}
+ ctx.globalAlpha=1}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0;if(cv){cv.remove();cv=ctx=null}flakes=[]}
+function snowCfg(c,force){
+ CFG=norm(c);const off=!CFG.on||(RM&&RM.matches&&!force);
+ if(off){stop();return}
+ if(!cv){cv=document.createElement('canvas');cv.id='snowfx';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100';document.body.appendChild(cv);ctx=cv.getContext('2d');size()}
+ while(flakes.length<CFG.count)flakes.push(mk(false));if(flakes.length>CFG.count)flakes.length=CFG.count;
+ if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+addEventListener('resize',size);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf){cancelAnimationFrame(raf);raf=0}}else if(cv&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}});
+globalThis.snowCfg=snowCfg;
+
+/* ซิงก์ค่าที่บันทึกไว้ (SET.snow) ทุกครั้งที่เปลี่ยนหน้า — หน้าแอดมินหิมะจะพรีวิวสดเอง */
+let applied=null,PREV=false;
+function sync(){if(typeof CUR!=='undefined'&&CUR==='admin-snow')return;if(PREV){PREV=false;applied=null}const j=JSON.stringify(SET&&SET.snow||null);if(j===applied&&(!!cv===!!CFG.on||(RM&&RM.matches)))return;applied=j;snowCfg(SET&&SET.snow)}
+show=(o=>function(v,m){const r=o(v,m);try{sync()}catch(_){}return r})(show);
+setInterval(()=>{try{sync()}catch(_){}},4000);
+
+/* ---------- หน้าแอดมิน ---------- */
+const CSS=`.sn{max-width:620px;margin:0 auto;padding:0 0 40px}
+.sn .sn-p{background:#050505;border:1px solid #1b1b1b;border-radius:18px;overflow:hidden}
+.sn-h{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #1b1b1b}
+.sn-h .ic{flex:none;width:42px;height:42px;border-radius:12px;background:#0a1830;border:1px solid #1d3a66;display:grid;place-items:center;color:#7cc4ff}
+.sn-h b{display:block;font-size:17px;color:#fff;font-weight:600}.sn-h small{display:block;color:#8a8a8a;font-size:13px}
+.sn-sw{margin-left:auto;position:relative;flex:none;width:54px;height:31px}
+.sn-sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.sn-sw i{position:absolute;inset:0;border-radius:99px;background:#1a2330;border:1px solid #263243;transition:background .2s,border-color .2s}
+.sn-sw i:after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#9aa8ba;transition:transform .22s cubic-bezier(.3,1.4,.5,1),background .2s}
+.sn-sw input:checked+i{background:#0f3a63;border-color:#1f6fb5}.sn-sw input:checked+i:after{transform:translateX(23px);background:#fff}
+.sn-b{padding:4px 18px 20px;transition:opacity .2s}.sn-b.off{opacity:.38;pointer-events:none}
+.sn-s{font-size:12.5px;letter-spacing:.05em;color:#8a8a8a;font-weight:600;margin:20px 0 10px}
+.sn-r{margin-top:14px}.sn-l{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;color:#cfd6df}
+.sn-l output{font-variant-numeric:tabular-nums;color:#7cc4ff;font-weight:600}
+.sn-e{display:flex;justify-content:space-between;font-size:11.5px;color:#586579;margin-top:-3px}
+.sn input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;--p:50%}
+.sn input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,#7cc4ff var(--p),#1a2330 var(--p))}
+.sn input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#1a2330}
+.sn input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:#7cc4ff}
+.sn input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 5px rgba(124,196,255,.18),0 2px 8px rgba(0,0,0,.5)}
+.sn input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 5px rgba(124,196,255,.18),0 2px 8px rgba(0,0,0,.5)}
+.sn input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 9px rgba(124,196,255,.22),0 2px 8px rgba(0,0,0,.5)}
+.sn-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sn-st button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border:1px solid #1c2531;border-radius:14px;background:#10161f;color:#aab6c6;font-size:13px;font-weight:500;line-height:1.2;font-family:inherit;cursor:pointer}
+.sn-st button canvas{width:38px;height:38px}.sn-st button[aria-pressed=true]{border-color:#1f6fb5;background:#0a1830;color:#fff}
+.sn-a{display:flex;gap:10px;margin-top:22px}
+.sn-a button{flex:1;height:48px;border-radius:13px;border:1px solid #1d3a66;background:#0a1830;color:#7cc4ff;font-size:15.5px;font-weight:600;font-family:inherit;cursor:pointer}
+.sn-a button.pri{background:#1f6fb5;border-color:#1f6fb5;color:#fff}.sn-a button:disabled{opacity:.5}
+.sn-n{margin:14px 0 0;font-size:12.5px;color:#6f7b8c;line-height:1.55}`;
+let D=null,SV=null,busy=false;
+const F={count:v=>v+' ເກັດ',speed:v=>(+v).toFixed(1)+'×',wind:v=>{v=+v;return v===0?'ບໍ່ມີລົມ':(v<0?'← ':'')+Math.abs(v)+'%'+(v>0?' →':'')},min:v=>v+' px',max:v=>v+' px',op:v=>v+'%'};
+const SL=[['count','ຈຳນວນເກັດຫິມະ',1,300,1,'1','300'],['speed','ຄວາມໄວການຕົກ',.2,4,.1,'ຊ້າ','ໄວ'],['wind','ລົມພັດ',-100,100,5,'← ຊ້າຍ','ຂວາ →'],['min','ຂະໜາດນ້ອຍສຸດ',2,24,1,'',''],['max','ຂະໜາດໃຫຍ່ສຸດ',6,48,1,'ເກັດນ້ອຍມີຫຼາຍກວ່າ ເກັດໃຫຍ່ມີໜ້ອຍ ແລະ ຕົກໄວກວ່າ',''],['op','ຄວາມໂປ່ງໃສ',10,100,1,'ຈາງ','ຊັດ']];
+const STY=[['dot','ຈຸດຟຸ້ງ'],['flake','ຫົກແຉກ'],['crystal','ໃສວົງແຫວນ'],['mix','ຜະສົມ']];
+function pv(k,c){const g=c.getContext('2d'),w=c.width;g.clearRect(0,0,w,w);const w1=[255,255,255],d=sprite('dot',w1),f=sprite('flake',w1),q=sprite('crystal',w1);
+ if(k==='mix'){g.drawImage(d,2,34,26,26);g.drawImage(f,22,6,40,40);g.drawImage(q,44,38,28,28)}else g.drawImage({dot:d,flake:f,crystal:q}[k],6,6,w-12,w-12)}
+function paint(id){const el=$('#sn-'+id);if(!el)return;el.value=D[id];el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');$('#sno-'+id).textContent=F[id](el.value)}
+function dirty(){const b=$('#sn-save');if(b)b.disabled=busy||JSON.stringify(D)===JSON.stringify(SV)}
+function live(){PREV=true;snowCfg(D,true);dirty()}
+views['admin-snow']=()=>{SV=norm(SET.snow);D={...SV};busy=false;setTimeout(init,0);
+ return `<style>${CSS}</style>${aaBc('<a href="#" data-v="admin-set">ຕັ້ງຄ່າເວັບໄຊ</a> &nbsp;/&nbsp; ເອັບເຟັກຫິມະ')}<div class="sn"><h1 class="tp-h">ເອັບເຟັກຫິມະຕົກ</h1>
+<div class="sn-p"><div class="sn-h"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.200 7l15.600 10M19.800 7L4.200 17M9.500 3.800L12 6.300l2.500-2.500M9.500 20.200L12 17.700l2.500 2.500"/></svg></span><div><b>ເປີດ/ປິດຫິມະຕົກ</b><small>ສະແດງໃຫ້ລູກຄ້າເຫັນທົ່ວເວັບ</small></div><label class="sn-sw"><input type="checkbox" id="sn-on" aria-label="ເປີດຫິມະ"><i></i></label></div>
+<div class="sn-b" id="sn-b"><div class="sn-s">ຮູບແບບເກັດຫິມະ</div><div class="sn-st" id="sn-st">${STY.map(s=>`<button type="button" data-s="${s[0]}" aria-pressed="false"><canvas width="76" height="76"></canvas>${s[1]}</button>`).join('')}</div>
+<div class="sn-s">ປະລິມານ ແລະ ການເຄື່ອນໄຫວ</div>${SL.map((s,i)=>(i===3?'<div class="sn-s">ຂະໜາດ ແລະ ຄວາມໂປ່ງໃສ</div>':'')+`<div class="sn-r" ${i===0||i===3?'style="margin-top:0"':''}><div class="sn-l"><span>${s[1]}</span><output id="sno-${s[0]}"></output></div><input type="range" id="sn-${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" aria-label="${s[1]}">${s[5]||s[6]?`<div class="sn-e"><span>${s[5]}</span><span>${s[6]}</span></div>`:''}</div>`).join('')}
+<div class="sn-a"><button type="button" id="sn-rs">ຄືນຄ່າເລີ່ມຕົ້ນ</button><button type="button" class="pri" id="sn-save" disabled>ບັນທຶກ</button></div>
+<p class="sn-n">ຂະນະປັບ ເຫັນຫິມະຕົກຕົວຢ່າງທັນທີທົ່ວໜ້າຈໍ ແຕ່ລູກຄ້າຈະເຫັນຫຼັງກົດ "ບັນທຶກ" ເທົ່ານັ້ນ. ຜູ້ທີ່ເປີດ "ຫຼຸດການເຄື່ອນໄຫວ" ໃນເຄື່ອງ ຈະບໍ່ເຫັນຫິມະ.</p></div></div></div>`};
+function init(){
+ if(!$('#sn-on'))return;
+ $('#sn-on').checked=D.on;$('#sn-b').classList.toggle('off',!D.on);
+ document.querySelectorAll('#sn-st button').forEach(b=>{pv(b.dataset.s,b.querySelector('canvas'));b.setAttribute('aria-pressed',String(b.dataset.s===D.style))});
+ SL.forEach(s=>{paint(s[0])});
+ live();
+}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id||t.id.indexOf('sn-')!==0||t.type!=='range'||!D)return;const id=t.id.slice(3);D[id]=+t.value;
+ if(id==='min'&&D.min>=D.max){D.max=Math.min(48,D.min+1);paint('max')}if(id==='max'&&D.max<=D.min){D.min=Math.max(2,D.max-1);paint('min')}paint(id);live()});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='sn-on'&&D){D.on=e.target.checked;$('#sn-b').classList.toggle('off',!D.on);live()}});
+document.addEventListener('click',async e=>{const t=e.target;if(!t.closest||!D||!t.closest('.sn'))return;
+ const sb_=t.closest('#sn-st button');if(sb_){D.style=sb_.dataset.s;document.querySelectorAll('#sn-st button').forEach(b=>b.setAttribute('aria-pressed',String(b===sb_)));live();return}
+ if(t.closest('#sn-rs')){D={...DEF,on:D.on};SL.forEach(s=>paint(s[0]));document.querySelectorAll('#sn-st button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===D.style)));live();return}
+ if(t.closest('#sn-save')){if(busy)return;busy=true;dirty();
+  try{const r=await sb.from('shop_settings').update({snow:D,updated_at:new Date().toISOString()}).eq('id',1).select('id');if(r.error||!r.data||!r.data.length)throw r.error||new Error('no_permission');
+   SET.snow={...D};SV={...D};applied=JSON.stringify(SET.snow);okPop('ບັນທຶກແລ້ວ')}
+  catch(x){const m=x&&x.message||'';tpToast('ບັນທຶກບໍ່ສຳເລັດ'+(/snow|column/i.test(m)?' — ຍັງບໍ່ໄດ້ເພີ່ມຄໍລຳ snow':''))}
+  busy=false;dirty()}});
 })();
