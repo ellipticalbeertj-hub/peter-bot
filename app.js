@@ -1049,7 +1049,7 @@ const MENU=[
  ['g-mem','ສະມາຊິກ & ລາຍການ',MIC.users,[['admin-acc','ຈັດການສະມາຊິກ',SIC.ucog],['admin-agent','ຕົວແທນຈຳໜ່າຍ',SIC.hand]]],
  ['g-pay','ລະບົບຊຳລະເງິນ',MIC.wallet,[['admin-topup','ຈັດການເຕີມເງິນ',SIC.wallet],['admin-qr','QR ຊຳລະເງິນ',SIC.qr]]],
  ['g-api','ເຊື່ອມຕໍ່ API',MIC.plug,[['admin-webhook','Webhook Discord',SIC.disc]]],
- ['g-set','ຕັ້ງຄ່າເວັບໄຊ',MIC.cog,[['admin-color','ປັບສີເວັບ',SIC.pal],['admin-brand','ຂໍ້ມູນພື້ນຖານ',SIC.brand],['admin-stats','ກາດສະຖິຕິ',SIC.brand],['admin-snow','ເອັບເຟັກຫິມະ',SIC.snow]]]
+ ['g-set','ຕັ້ງຄ່າເວັບໄຊ',MIC.cog,[['admin-color','ປັບສີເວັບ',SIC.pal],['admin-brand','ຂໍ້ມູນພື້ນຖານ',SIC.brand],['admin-stats','ກາດສະຖິຕິ',SIC.brand],['admin-snow','ເອັບເຟັກຫິມະ',SIC.snow],['admin-poster','ໂປສເຕີໜ້າຫຼັກ',MI('<rect x="3" y="4" width="18" height="16" rx="3.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.800" fill="currentColor"/><path d="M4 17.500l4.500-4.500 3.500 3.500 3-3 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')]]]
 ];
 const ACT={'admin-cat':'admin-prod','admin-sales':'admin-acc','admin-add':'admin-prod','admin-edit':'admin-prod','admin-stock':'admin-prod','admin-catf':'admin-cat','admin-accu':'admin-acc','admin-acclog':'admin-acc','admin-agu':'admin-agent','admin-agp':'admin-agent','admin-agkey':'admin-agent','admin-review':'admin-topup'};
 const $=s=>document.querySelector(s);
@@ -3322,4 +3322,244 @@ show=(o=>function(v,m){
  const r=o(v,m);
  if(CUR==='renew'){const b=document.getElementById('rentbn');if(b)b.remove()}
  return r})(show);
+})();
+
+
+/* ===== โปสเตอร์ป๊อปอัปหน้าแรก (ห้องแอดมิน > ตั้งค่าเว็บไซต์ > โปสເຕີໜ້າຫຼັກ) =====
+   ตาราง home_posters ใน Supabase (ดูไฟล์ supabase_home_posters.sql) · รูปเก็บในบักเก็ต product-images (poster_*)
+   หน้าเว็บ: เปิดป๊อปอัปเองตอนเข้าหน้าแรก (1 ครั้ง/การเข้าเว็บ) · มีปุ่ม "ປິດທັງໝົດ" + สวิตช์ "1h" (ไม่แสดงอีก 1 ชม.)
+   รูปแสดงตามสัดส่วนจริง ไม่ครอป: กรอบคำนวณจาก width/height ของรูป + ขนาดหน้าจอ แล้วปรับใหม่ทุกครั้งที่หมุนจอ/สลับรูป */
+(function(){
+const $=s=>document.querySelector(s);
+const BK='product-images',T='home_posters',LSK='px_poster_hide_until',SSK='px_poster_shown',MAXP=12;
+const FONT="'Noto Sans Lao','IBM Plex Sans Thai','Kanit',system-ui,sans-serif";
+let CACHE=null,CAT=0,OV=null,OPENING=false,AD=[],BUSY=false;
+const miss=e=>e&&(e.code==='42P01'||e.code==='PGRST205'||/could not find the table|does not exist|schema cache/i.test(e.message||''));
+const okUrl=u=>/^https?:\/\/[^\s]+$/i.test(u||'');
+const st=document.createElement('style');st.textContent=`
+.hp-ov{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .25s;font-family:${FONT};-webkit-tap-highlight-color:transparent}
+.hp-ov.on{opacity:1}
+.hp-st{position:relative;width:var(--hp-w,320px);height:var(--hp-h,320px);border-radius:26px;overflow:hidden;background:#0c0c0c;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 24px 70px rgba(0,0,0,.65);transform:scale(.9) translateY(14px);transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.2,.9,.3,1.2);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hp-ov.on .hp-st{transform:none}
+.hp-sl{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .3s,transform .38s cubic-bezier(.2,.8,.2,1)}
+.hp-sl.l{transform:translateX(-44px)}.hp-sl.r{transform:translateX(44px)}
+.hp-sl.on{opacity:1;transform:none;pointer-events:auto}
+.hp-sl[data-lk]{cursor:pointer}
+.hp-sl img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;pointer-events:none}
+.hp-ar{display:none}
+@media(hover:hover){.hp-ar{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:40px;text-align:center;cursor:pointer;opacity:0;transition:opacity .2s;display:block;padding:0}.hp-st:hover .hp-ar{opacity:1}.hp-ar.p{left:10px}.hp-ar.n{right:10px}}
+.hp-dots{display:flex;gap:7px;height:8px;margin:-2px 0}
+.hp-dots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.35);transition:width .25s,background .25s}
+.hp-dots i.on{width:22px;background:#fff}
+.hp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:max(var(--hp-w,320px),272px);max-width:100%}
+.hp-cl{height:52px;padding:0 26px;border:0;border-radius:16px;background:#fff;color:#000;font:700 17px/1 ${FONT};cursor:pointer;white-space:nowrap}
+.hp-cl:active{transform:scale(.96)}
+.hp-tg{display:flex;align-items:center;gap:12px;height:52px;padding:0 8px 0 20px;border:2px solid rgba(255,255,255,.28);border-radius:99px;background:rgba(0,0,0,.4);color:#fff;font:600 17px/1 ${FONT};cursor:pointer}
+.hp-sw{position:relative;width:54px;height:36px;border-radius:99px;background:#3a3a3e;transition:background .2s}
+.hp-sw:after{content:"";position:absolute;top:3px;left:3px;width:30px;height:30px;border-radius:50%;background:#fff;transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
+.hp-tg[aria-checked=true] .hp-sw{background:#e5262d}
+.hp-tg[aria-checked=true] .hp-sw:after{transform:translateX(18px)}
+@media(prefers-reduced-motion:reduce){.hp-ov,.hp-st,.hp-sl,.hp-sw,.hp-sw:after{transition:none!important}}
+/* หน้าแอดมิน */
+.hp-dz{height:132px}
+.hp-hint{display:block;margin:-6px 0 2px;font-size:13px;line-height:19px;color:#8a8a8a}
+.hp-up{min-height:0;margin-top:10px;font-size:14px;color:#e0b43a}
+.hp-up:empty{display:none}
+.hp-r{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:15px;padding:16px;background:#000;border:1px solid #262626;border-radius:23px}
+.hp-th{flex:none;width:92px;border-radius:12px;overflow:hidden;background:#111;display:flex;transition:opacity .2s}
+.hp-r.off .hp-th{opacity:.4}
+.hp-th img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain}
+.hp-x{flex:1;min-width:0}
+.hp-x b{display:block;margin-bottom:8px;font-size:16px;line-height:22px;color:#fff}
+.hp-x .pq-i{margin:0;height:40px;font-size:14px}
+.hp-a{width:100%;display:flex;gap:10px}
+.hp-a .pq-b{flex:1;padding:0}
+.hp-a .pq-b[disabled]{opacity:.35}
+.hp-tgb.on{border-color:#2fb86a;color:#5ee08f}
+.hp-em{margin-top:15px;padding:22px;border:1px dashed #333;border-radius:20px;text-align:center;font-size:15px;color:#8a8a8a}
+`;document.head.appendChild(st);
+
+/* ---------- ฝั่งลูกค้า: ป๊อปอัป ---------- */
+async function fetchActive(){
+ if(!sb)return[];
+ if(CACHE&&Date.now()-CAT<60000)return CACHE;
+ try{const r=await sb.from(T).select('id,image_url,link_url,width,height').eq('is_active',true).order('sort_order').order('created_at');
+  if(r.error)throw r.error;CACHE=r.data||[];CAT=Date.now()}
+ catch(_){CACHE=[];CAT=Date.now()-50000} /* ผิดพลาด/ยังไม่สร้างตาราง → ลองใหม่ใน 10 วินาที */
+ return CACHE}
+const pre=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+
+function closePop(silent){
+ const o=OV;if(!o)return;OV=null;
+ if(o._t)clearInterval(o._t);
+ window.removeEventListener('resize',o._fit);window.removeEventListener('orientationchange',o._fit);
+ if(window.visualViewport)window.visualViewport.removeEventListener('resize',o._fit);
+ document.removeEventListener('keydown',o._kd);
+ if(!silent&&!o._pv&&o._tg.getAttribute('aria-checked')==='true'){try{localStorage.setItem(LSK,String(Date.now()+36e5))}catch(_){}}
+ o.classList.remove('on');document.body.style.overflow=o._ov||'';
+ setTimeout(()=>o.remove(),260)}
+
+async function openPop(list,preview){
+ if(OV&&preview!==2)closePop(true);
+ /* รูปแรก (และรูปที่ไม่รู้ขนาด) โหลดก่อนเปิด เพื่อให้กรอบพอดีตั้งแต่เฟรมแรก ไม่กระตุก */
+ await Promise.race([Promise.all(list.map((x,i)=>(i===0||!(x.width>0&&x.height>0))?pre(x.image_url).then(im=>{if(im&&!(x.width>0&&x.height>0)){x.width=im.naturalWidth;x.height=im.naturalHeight}}):0)),new Promise(r=>setTimeout(r,4500))]);
+ const L=list.filter(x=>x.width>0&&x.height>0);
+ if(!L.length||(!preview&&CUR!=='home'))return;
+ closePop(true);
+ const o=document.createElement('div');o.className='hp-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','ໂປສເຕີ');
+ o._pv=!!preview;
+ o.innerHTML=`<div class="hp-st">${L.map((x,i)=>`<div class="hp-sl${i?' r':' on'}"${okUrl(x.link_url)?` data-lk="${esc(x.link_url)}"`:''}><img alt="" decoding="async" draggable="false" src="${esc(x.image_url)}"></div>`).join('')}${L.length>1?'<button type="button" class="hp-ar p" aria-label="prev">‹</button><button type="button" class="hp-ar n" aria-label="next">›</button>':''}</div>${L.length>1?`<div class="hp-dots">${L.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}<div class="hp-bar"><button type="button" class="hp-cl">ປິດທັງໝົດ</button><button type="button" class="hp-tg" role="switch" aria-checked="false"><span>1h</span><i class="hp-sw"></i></button></div>`;
+ const stg=o.querySelector('.hp-st'),sls=[...o.querySelectorAll('.hp-sl')],dots=[...o.querySelectorAll('.hp-dots i')],tg=o.querySelector('.hp-tg');
+ o._tg=tg;let cur=0,touched=false;
+ /* กรอบ = สัดส่วนจริงของรูป ย่อให้พอดีจอ (กว้าง/สูง) โดยไม่ครอปและไม่มีขอบเว้น */
+ const fit=()=>{const vv=window.visualViewport,W=(vv&&vv.width)||innerWidth,H=(vv&&vv.height)||innerHeight,r=L[cur].width/L[cur].height;
+  const maxW=Math.min(W-32,560),maxH=H-(52+14+32)-(L.length>1?20:0)-24;
+  let w=Math.min(maxW,maxH*r);w=Math.max(120,w);
+  o.style.setProperty('--hp-w',w.toFixed(1)+'px');o.style.setProperty('--hp-h',(w/r).toFixed(1)+'px')};
+ o._fit=fit;
+ const go=n=>{n=Math.max(0,Math.min(L.length-1,n));if(n===cur)return;cur=n;
+  sls.forEach((s,i)=>{s.classList.toggle('on',i===cur);s.classList.toggle('l',i<cur);s.classList.toggle('r',i>cur)});
+  dots.forEach((d,i)=>d.classList.toggle('on',i===cur));fit()};
+ const stop=()=>{touched=true;if(o._t){clearInterval(o._t);o._t=0}};
+ let sx=0,sy=0,moved=false;
+ stg.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;moved=false;stop()},{passive:true});
+ stg.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(L.length>1&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){moved=true;go(cur+(dx<0?1:-1))}});
+ o.addEventListener('click',e=>{
+  if(e.target.closest('.hp-cl')||e.target===o)return closePop(false);
+  if(e.target.closest('.hp-tg')){tg.setAttribute('aria-checked',tg.getAttribute('aria-checked')==='true'?'false':'true');return}
+  if(e.target.closest('.hp-ar')){stop();return go(cur+(e.target.closest('.hp-ar').classList.contains('n')?1:-1))}
+  const s=e.target.closest('.hp-sl.on');if(s&&s.dataset.lk&&!moved){window.open(s.dataset.lk,'_blank','noopener')}});
+ o._kd=e=>{if(e.key==='Escape')closePop(false);else if(e.key==='ArrowRight'){stop();go(cur+1)}else if(e.key==='ArrowLeft'){stop();go(cur-1)}};
+ document.addEventListener('keydown',o._kd);
+ window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
+ fit();o._ov=document.body.style.overflow;document.body.style.overflow='hidden';
+ document.body.appendChild(o);OV=o;
+ if(!preview){try{sessionStorage.setItem(SSK,'1')}catch(_){}}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')));
+ if(L.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)o._t=setInterval(()=>{if(touched)return;go(cur>=L.length-1?0:cur+1)},5500)}
+
+async function maybeShow(){
+ if(OV||OPENING||CUR!=='home'||!sb)return;
+ try{if(sessionStorage.getItem(SSK))return;if(+localStorage.getItem(LSK)>Date.now())return}catch(_){}
+ OPENING=true;
+ try{const l=(await fetchActive()).map(x=>({...x}));if(l.length&&!OV&&CUR==='home')await openPop(l,false)}
+ finally{OPENING=false}}
+
+show=(o=>function(v,m){const r=o(v,m);
+ if(CUR!=='home'&&OV&&!OV._pv)closePop(true);
+ if(CUR==='home')setTimeout(maybeShow,450);
+ return r})(show);
+setTimeout(maybeShow,1200); /* กรณีหน้าแรกถูกแสดงก่อนที่ส่วนนี้จะติดตั้ง */
+
+/* ---------- ฝั่งแอดมิน: จัดการโปสเตอร์ ---------- */
+views['admin-poster']=()=>{AD=[];BUSY=false;init(0);return `<div class="adx pq" data-nt>
+<h1 class="pq-h">ໂປສເຕີໜ້າຫຼັກ <small id="hpc" style="color:#8a8a8a;font-weight:500"></small></h1>
+<section class="pq-c"><h2>ເພີ່ມໂປສເຕີ</h2>
+<div class="pq-dz hp-dz" id="hpdz" role="button" tabindex="0"><input type="file" id="hpf" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden><span>ແຕະເພື່ອເລືອກຮູບ (ເລືອກໄດ້ຫຼາຍຮູບພ້ອມກັນ)</span></div>
+<small class="hp-hint">ລະບົບສະແດງຮູບຕາມສັດສ່ວນຈິງ ພໍດີກອບ ບໍ່ຕັດຮູບ · ສູງສຸດ ${MAXP} ຮູບ</small>
+<div class="hp-up" id="hpup"></div>
+<button type="button" class="pq-s" id="hppv" style="margin-top:14px">ເບິ່ງຕົວຢ່າງປັອບອັບ</button></section>
+<div id="hpl"><div class="hp-em">ກຳລັງໂຫຼດ...</div></div></div>`};
+function init(n){if(!$('#hpl')){if(n<60)setTimeout(()=>init(n+1),50);return}load()}
+async function load(){
+ if(!sb)return;
+ try{const r=await sb.from(T).select('*').order('sort_order').order('created_at');
+  if(r.error)throw r.error;AD=r.data||[];paint()}
+ catch(x){const l=$('#hpl');if(!l)return;
+  l.innerHTML='<div class="pq-wn">'+(miss(x)?'ຍັງບໍ່ໄດ້ສ້າງຕາຕະລາງ home_posters ໃນ Supabase — ໃຫ້ຣັນໄຟລ໌ SQL ກ່ອນ':'ໂຫຼດຂໍ້ມູນບໍ່ສຳເລັດ'+(x&&x.message?' ['+esc(x.message)+']':''))+'</div>'}}
+function paint(){
+ const l=$('#hpl');if(!l)return;
+ const c=$('#hpc');if(c)c.textContent=AD.length?'('+AD.length+')':'';
+ l.innerHTML=AD.length?AD.map((p,i)=>`<div class="hp-r${p.is_active?'':' off'}" data-id="${esc(p.id)}"><div class="hp-th"><img alt="" loading="lazy" src="${esc(p.image_url)}" style="aspect-ratio:${+p.width||1}/${+p.height||1}"></div><div class="hp-x"><b>#${i+1}${p.width?' · '+p.width+'×'+p.height:''}</b><input class="pq-i hp-lk" data-h="lk" maxlength="300" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ລິ້ງເມື່ອກົດຮູບ (ບໍ່ບັງຄັບ)" value="${esc(p.link_url||'')}"></div><div class="hp-a"><button type="button" class="pq-b" data-h="up" aria-label="up"${i?'':' disabled'}>▲</button><button type="button" class="pq-b" data-h="dn" aria-label="down"${i<AD.length-1?'':' disabled'}>▼</button><button type="button" class="pq-b hp-tgb${p.is_active?' on':''}" data-h="tg">${p.is_active?'ສະແດງ':'ເຊື່ອງ'}</button><button type="button" class="pq-b dl" data-h="dl">ລຶບ</button></div></div>`).join(''):'<div class="hp-em">ຍັງບໍ່ມີໂປສເຕີ — ແຕະກອບດ້ານເທິງເພື່ອເພີ່ມ</div>'}
+async function save(patch,id){
+ const r=await sb.from(T).update(patch).eq('id',id).select('id');
+ if(r.error||!r.data||!r.data.length)throw r.error||new Error('no_permission');CACHE=null}
+
+/* ย่อรูปใหญ่ให้ด้านยาวไม่เกิน 1800px แล้วเก็บเป็น WebP (ภาพคมเท่าเดิมบนมือถือ แต่ไฟล์เล็กลงมาก) · รูปที่ไม่ใหญ่เกินจะอัปโหลดไฟล์ต้นฉบับ */
+function decode(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>ok({im,u,w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('decode'))};im.src=u})}
+async function prep(f){
+ const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[f.type];
+ if(!ext)throw new Error('type');
+ if(f.size>25*1048576)throw new Error('big');
+ const d=await decode(f);
+ try{
+  if(!d.w||!d.h)throw new Error('decode');
+  if(f.type==='image/gif')return{blob:f,w:d.w,h:d.h,ext};
+  const M=1800,k=Math.min(1,M/Math.max(d.w,d.h));
+  if(k===1&&f.size<=2.5*1048576)return{blob:f,w:d.w,h:d.h,ext};
+  const w=Math.round(d.w*k),h=Math.round(d.h*k),c=document.createElement('canvas');c.width=w;c.height=h;
+  c.getContext('2d').drawImage(d.im,0,0,w,h);
+  const tb=(t,q)=>new Promise(r=>c.toBlob(r,t,q));
+  let b=await tb('image/webp',.92);
+  if(!b||b.type!=='image/webp'){
+   if(f.type==='image/png'&&f.size<=8*1048576)return{blob:f,w:d.w,h:d.h,ext};
+   b=await tb('image/jpeg',.9);if(!b)throw new Error('decode');
+   return{blob:b,w,h,ext:'jpg'}}
+  return{blob:b,w,h,ext:'webp'}
+ }finally{URL.revokeObjectURL(d.u)}}
+async function addFiles(files){
+ if(BUSY||!sb||!isAdm())return;
+ const room=MAXP-AD.length;
+ if(room<=0)return tpToast('ເພີ່ມໄດ້ສູງສຸດ '+MAXP+' ຮູບ');
+ if(files.length>room){tpToast('ເພີ່ມໄດ້ອີກ '+room+' ຮູບ');files=files.slice(0,room)}
+ BUSY=true;const up=$('#hpup');let ok=0,bad=0,err=null;
+ let ord=AD.reduce((m,p)=>Math.max(m,+p.sort_order||0),-1)+1;
+ for(let i=0;i<files.length;i++){
+  if(up)up.textContent='ກຳລັງອັບໂຫຼດ '+(i+1)+'/'+files.length+' …';
+  let path=null;
+  try{
+   const q=await prep(files[i]);
+   path='poster_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.'+q.ext;
+   const u=await sb.storage.from(BK).upload(path,q.blob,{contentType:q.blob.type||files[i].type,cacheControl:'31536000'});
+   if(u.error)throw u.error;
+   const url=sb.storage.from(BK).getPublicUrl(path).data.publicUrl;
+   const r=await sb.from(T).insert({image_url:url,width:q.w,height:q.h,sort_order:ord++,is_active:true}).select('*').single();
+   if(r.error){try{await sb.storage.from(BK).remove([path])}catch(_){}throw r.error}
+   AD.push(r.data);ok++;CACHE=null;paint()
+  }catch(x){bad++;err=x}
+ }
+ BUSY=false;if(up)up.textContent='';
+ if(ok&&!bad)okPop('ເພີ່ມໂປສເຕີແລ້ວ');
+ else if(bad){const m=(err&&err.message)||'';
+  tpToast(miss(err)?'ຍັງບໍ່ໄດ້ສ້າງຕາຕະລາງ home_posters':/size|exceed|too large|payload/i.test(m)?'ໄຟລ໌ໃຫຍ່ເກີນ — ລອງຮູບທີ່ນ້ອຍກວ່ານີ້':'ອັບໂຫຼດບໍ່ສຳເລັດ'+(m?' ['+m+']':'')+(ok?' (ສຳເລັດ '+ok+' ຮູບ)':''))}}
+
+document.addEventListener('change',async e=>{
+ const t=e.target;if(!t||!t.closest)return;
+ if(t.id==='hpf'){const fs=[...t.files];t.value='';if(fs.length)addFiles(fs);return}
+ if(t.dataset&&t.dataset.h==='lk'){
+  if(!isAdm())return;
+  const row=t.closest('.hp-r'),p=AD.find(x=>x.id===(row&&row.dataset.id));if(!p)return;
+  let v=t.value.trim();
+  if(v&&!/^[a-z][a-z0-9+.-]*:/i.test(v)&&/^[\w-]+(\.[\w-]+)+/.test(v))v='https://'+v;
+  if(v&&!okUrl(v)){t.value=p.link_url||'';return tpToast('ລິ້ງຕ້ອງຂຶ້ນຕົ້ນດ້ວຍ https://')}
+  t.value=v;if(v===(p.link_url||''))return;
+  try{await save({link_url:v||null},p.id);p.link_url=v||null;tpToast('ບັນທຶກລິ້ງແລ້ວ')}catch(_){t.value=p.link_url||'';tpToast('ບັນທຶກບໍ່ສຳເລັດ')}}});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='hpdz'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const f=$('#hpf');if(f)f.click()}});
+document.addEventListener('click',async e=>{
+ const t=e.target.closest&&e.target.closest('#hpdz,#hppv,[data-h]');if(!t||t.dataset.h==='lk'||!isAdm())return;
+ if(t.id==='hpdz'){const f=$('#hpf');if(f&&!BUSY)f.click();return}
+ if(t.id==='hppv'){const a=AD.filter(p=>p.is_active).map(p=>({...p}));if(!a.length)return tpToast('ຍັງບໍ່ມີໂປສເຕີທີ່ເປີດສະແດງ');openPop(a,true);return}
+ const row=t.closest('.hp-r'),i=AD.findIndex(p=>p.id===(row&&row.dataset.id));if(i<0||BUSY)return;
+ const a=t.dataset.h,p=AD[i];
+ if(a==='up'||a==='dn'){
+  const j=a==='up'?i-1:i+1;if(j<0||j>=AD.length)return;
+  [AD[i],AD[j]]=[AD[j],AD[i]];paint();BUSY=true;
+  try{await Promise.all(AD.map((x,k)=>x.sort_order===k?0:save({sort_order:k},x.id).then(()=>{x.sort_order=k})))}
+  catch(_){tpToast('ບັນທຶກບໍ່ສຳເລັດ');await load()}
+  BUSY=false}
+ else if(a==='tg'){
+  const nv=!p.is_active;p.is_active=nv;paint();BUSY=true;
+  try{await save({is_active:nv},p.id)}catch(_){p.is_active=!nv;paint();tpToast('ບັນທຶກບໍ່ສຳເລັດ')}
+  BUSY=false}
+ else if(a==='dl'){
+  if(!confirm('ລຶບໂປສເຕີນີ້ແມ່ນບໍ?'))return;BUSY=true;
+  try{const r=await sb.from(T).delete().eq('id',p.id).select('id');
+   if(r.error||!r.data||!r.data.length)throw r.error||new Error('no_permission');
+   const fn=decodeURIComponent((p.image_url||'').split('?')[0].split('/').pop()||'');
+   if(/^poster_/.test(fn)){try{await sb.storage.from(BK).remove([fn])}catch(_){}}
+   AD.splice(i,1);CACHE=null;paint();tpToast('ລຶບໂປສເຕີແລ້ວ')}
+  catch(_){tpToast('ລຶບບໍ່ສຳເລັດ')}
+  BUSY=false}});
 })();
