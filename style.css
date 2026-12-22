@@ -1926,3 +1926,15 @@ body{overscroll-behavior-y:none}
 .rn-hr.u{opacity:.55}.rn-hr.u b{text-decoration:line-through}
 .rn-ft{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
 .rn-ft .tw-gh{height:46px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:15px}.rn-ft .rn-out{color:var(--no)}
+
+/* คลิปสอนใช้งาน */
+.cl-ed{display:grid;gap:8px;margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.cl-ed input,.cl-ed button,.cl-add{font:inherit;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);min-width:0}
+.cl-add{margin-top:8px;width:100%;background:var(--btn)}
+.cl-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cl-row .dl-lb{margin:0}
+#clbox{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto;max-width:100%}
+.cl-pill{display:flex;align-items:center;gap:6px;min-width:0;padding:8px 14px;border-radius:999px;background:#fff;color:#0053ff;text-decoration:none;font-size:14px}
+.cl-pill b{overflow-wrap:anywhere}
+.cl-pill svg,.cl-mk svg{width:20px;height:20px;flex:none;fill:#0053ff;stroke:none}
+.cl-mk svg{vertical-align:middle}
