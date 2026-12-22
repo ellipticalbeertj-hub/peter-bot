@@ -1997,3 +1997,6 @@ html[data-theme=dark] .cbn{--nb:#000}
 .cbn-t:before,.cbn-t:after{content:"";position:absolute;width:12px;height:12px;background:radial-gradient(circle 12px at 100% 100%,transparent 96%,var(--nb) 100%)}
 .cbn-t:before{left:100%;top:0}
 .cbn-t:after{left:0;top:100%}
+/* หน้าหลัก: สินค้าแยกตามหมวด ใต้การ์ดหมวดหมู่ */
+.cs>.grid{margin-bottom:0}
+.cg+.cs:not(.cg){margin-top:32px}
