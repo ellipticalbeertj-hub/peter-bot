@@ -1938,3 +1938,25 @@ body{overscroll-behavior-y:none}
 .cl-pill b{overflow-wrap:anywhere}
 .cl-pill svg,.cl-mk svg{width:20px;height:20px;flex:none;fill:#0053ff;stroke:none}
 .cl-mk svg{vertical-align:middle}
+
+/* ===== การ์ดสินค้าแบบป้ายเว้ามุม (สีตามธีมเว็บ) ===== */
+.pc.pc2{display:block;padding:5px 5px 14px;text-decoration:none;color:var(--text)}
+.pc2 .pi{border-radius:11px}
+.pc2 .cb,.pc2 .cp{position:absolute;z-index:3;background:var(--surface);display:flex;align-items:center}
+.pc2 .cb{left:0;top:0;height:28px;gap:6px;padding:0 10px 0 3px;border-radius:0 0 11px 0;font-size:11px;font-weight:700}
+.pc2 .cb i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:var(--pri);margin-bottom:3px}
+.pc2 .cb span{margin-bottom:3px}
+.pc2 .cb svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6}
+.pc2 .cp{right:0;bottom:0;height:33px;min-width:39px;justify-content:center;gap:3px;padding:3px 5px 0 9px;border-radius:11px 0 0 0;font-size:16px;font-weight:600;color:var(--pri)}
+.pc2 .cp small{font-size:10px;font-weight:500}
+.pc2 .cb:before,.pc2 .cb:after,.pc2 .cp:before,.pc2 .cp:after{content:"";position:absolute;width:11px;height:11px}
+.pc2 .cb:before,.pc2 .cb:after{background:radial-gradient(circle 11px at 100% 100%,transparent 96%,var(--surface) 100%)}
+.pc2 .cp:before,.pc2 .cp:after{background:radial-gradient(circle 11px at 0 0,transparent 96%,var(--surface) 100%)}
+.pc2 .cb:before{left:100%;top:0}
+.pc2 .cb:after{left:0;top:100%}
+.pc2 .cp:before{right:100%;bottom:0}
+.pc2 .cp:after{right:0;bottom:100%}
+.pc.pc2 h3{margin:11px 8px 4px;font-size:15px;font-weight:500;line-height:22px;color:var(--text)}
+.pc2 .cs{margin:0 8px;font-size:11px;line-height:17px;color:var(--sub)}
+.pc2 .cs b{font-weight:500;color:var(--text)}
+.pc2 .cs b.g{color:#18a957}
